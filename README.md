@@ -31,7 +31,14 @@ Player agency means freedom to attempt actions, not guaranteed outcomes. Safety,
 
 Optional helper examples: `python skills/rpgpilot/engine.py difficulty hardcore`, `python skills/rpgpilot/engine.py effective-dc 12 4`, `python skills/rpgpilot/engine.py adaptive-step 0 5`. Helpers do not persist campaign state.
 
+## New in 3.6
+Art direction is chosen per game from setting, atmosphere, age and player preference (e.g. graphic novel, watercolor, stylized animation, film photography or abstract art). Each actual image prompt uses the same concrete visual tags plus scene details and three-layer character profiles. Specify a style in the visualization answer (`4, comic`) or use `/стиль визуальный`; no extra setup question.
+
+Independent process clocks, pending events and NPC-specific knowledge make the world advance by established triggers. Checks, menu stakes and advancement are logged; hidden checks become auditable when revealed. Versioned JSON saves distinguish public exports from full saves; `/prompt` returns only literal available source. Adaptive windows are 4/6/8 checks with ±1 DC adjustments or ±2 on unanimous results. Command help is grouped and the rules end with a short turn contract.
+
+Optional helpers: `python skills/rpgpilot/engine.py adaptive-window short`, `python skills/rpgpilot/engine.py adaptive-step 0 3 --window 4`, `python skills/rpgpilot/engine.py validate-save save.json` (schema shape only). 3.5 games should explicitly migrate, finishing existing adaptive windows under their original rules.
+
 ## Development
 Run `python build.py` and `python -m unittest discover -s tests -v`. The numbered modules in rules/ are the canonical source. The skill package contains the generated prompt and optional Python helpers. Runtime saves are local and excluded from Git. Never publish personal game data.
 
-This is the 3.5 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality, image consistency or LLM compliance. Prompt-only play depends on the host's capabilities.
+This is the 3.6 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality, image consistency or LLM compliance. Prompt-only play depends on the host's capabilities.

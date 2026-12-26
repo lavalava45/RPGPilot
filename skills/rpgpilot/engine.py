@@ -34,17 +34,57 @@ def difficulty_profile(mode):
 def effective_dc(base_dc, offset):
     return max(1, base_dc + offset)
 
-def adaptive_step(offset, successes, critical_low=False, path_available=True):
-    """One completed non-overlapping six-check window; caller tracks check IDs."""
-    if type(offset) is not int or offset not in (-2, 0, 2, 4):
+ADAPTIVE_WINDOWS = {"mini": 4, "short": 4, "medium": 6, "long": 8, "campaign": 8, "open": 8}
+
+def adaptive_step(offset, successes, critical_low=False, path_available=True, window=6):
+    """Resolve one completed 4/6/8-check window; caller persists check IDs."""
+    if type(offset) is not int or not -2 <= offset <= 4:
         raise ValueError("invalid adaptive offset")
-    if type(successes) is not int or not 0 <= successes <= 6:
-        raise ValueError("successes must be an integer from 0 to 6")
-    if critical_low or successes <= 2:
-        return max(-2, offset-2)
-    if successes >= 5 and path_available:
-        return min(4, offset+2)
+    if type(window) is not int or window not in (4, 6, 8):
+        raise ValueError("window must be 4, 6 or 8")
+    if type(successes) is not int or not 0 <= successes <= window:
+        raise ValueError("successes must be an integer within the window")
+    if critical_low or 3 * successes <= window:
+        return max(-2, offset - (2 if successes == 0 else 1))
+    if 4 * successes >= 3 * window and path_available:
+        return min(4, offset + (2 if successes == window else 1))
     return offset
+
+SAVE_FIELDS = {
+    "CANON": {"seal": None, "facts": dict, "provenance": dict},
+    "CHARACTER": dict.fromkeys(("skills", "progress", "resources", "inventory", "effects", "fate"), dict),
+    "WORLD": dict.fromkeys(("locations", "factions", "clocks", "pending"), dict),
+    "NPC": {}, "QUESTS": {},
+    "RULES": {"age_band": None, "difficulty": dict, "adaptive": dict, "odds_mode": None, "menu": dict},
+    "EVENTS": {"checks": dict, "spends": dict, "triggers": dict, "history": list},
+    "STYLE": {"mode": None, "tools": dict, "art_direction": dict, "profiles": dict, "references": dict, "schedule": dict},
+    "RESONANCE": {"consent": bool, "motifs": list, "events": dict},
+}
+
+def validate_save(data):
+    """Check schema and types, not completeness, secrecy or semantic consistency."""
+    if not isinstance(data, dict) or data.get("format") != "RPGPilot-save":
+        raise ValueError("not an RPGPilot save")
+    if type(data.get("schema")) is not int or data["schema"] != 1:
+        raise ValueError("unsupported save schema")
+    if data.get("kind") not in ("full", "public"):
+        raise ValueError("invalid save kind")
+    for field in ("rules_version", "game_id", "chapter"):
+        if not isinstance(data.get(field), str) or not data[field]:
+            raise ValueError(f"missing or invalid {field}")
+    if type(data.get("turn")) is not int or data["turn"] < 0 or "time" not in data:
+        raise ValueError("invalid turn or missing time")
+    for block, fields in SAVE_FIELDS.items():
+        value = data.get(block)
+        if not isinstance(value, dict):
+            raise ValueError(f"missing or invalid {block}")
+        for key, kind in fields.items():
+            if key not in value or (kind is not None and value[key] is not None and type(value[key]) is not kind):
+                raise ValueError(f"missing or invalid {block}.{key}")
+            if kind is not None and data["kind"] == "full" and value[key] is None:
+                raise ValueError(f"missing full state {block}.{key}")
+    return {"schema": 1, "kind": data["kind"], "rules_version": data["rules_version"], "shape_valid": True, "full_restore_candidate": data["kind"] == "full"}
+
 
 def success_probability(dc, skill=0, situation=0):
     """Exact percentage for a single uniform d20 check (no fate)."""
@@ -108,7 +148,9 @@ def main():
     b=sub.add_parser("fate-budget"); b.add_argument("duration",choices=list(FATE_BUDGETS))
     d=sub.add_parser("difficulty"); d.add_argument("mode",choices=list(DIFFICULTIES))
     e=sub.add_parser("effective-dc"); e.add_argument("base_dc",type=int); e.add_argument("offset",type=int)
-    t=sub.add_parser("adaptive-step"); t.add_argument("offset",type=int); t.add_argument("successes",type=int); t.add_argument("--critical-low",action="store_true"); t.add_argument("--no-path",action="store_true")
+    t=sub.add_parser("adaptive-step"); t.add_argument("offset",type=int); t.add_argument("successes",type=int); t.add_argument("--critical-low",action="store_true"); t.add_argument("--no-path",action="store_true"); t.add_argument("--window",type=int,choices=[4,6,8],default=6)
+    w=sub.add_parser("adaptive-window"); w.add_argument("duration",choices=list(ADAPTIVE_WINDOWS))
+    sv=sub.add_parser("validate-save"); sv.add_argument("source")
     f=sub.add_parser("fate"); f.add_argument("dc",type=int); f.add_argument("--die",type=int,required=True); f.add_argument("--remaining",type=int,required=True); f.add_argument("--skill",type=int,default=0); f.add_argument("--situation",type=int,default=0)
     sub.add_parser("story")
     n=sub.add_parser("names"); n.add_argument("count",type=int)
@@ -121,9 +163,15 @@ def main():
     elif args.command=="fate-budget": result={"fate_budget":fate_budget(args.duration)}
     elif args.command=="difficulty": result=difficulty_profile(args.mode)
     elif args.command=="effective-dc": result={"dc":effective_dc(args.base_dc,args.offset)}
+    elif args.command=="adaptive-window": result={"window":ADAPTIVE_WINDOWS[args.duration]}
+    elif args.command=="validate-save":
+        try:
+            result=validate_save(json.loads(Path(args.source).read_text(encoding="utf-8")))
+        except (OSError, ValueError) as exc:
+            p.error(str(exc))
     elif args.command=="adaptive-step":
         try:
-            result={"offset":adaptive_step(args.offset,args.successes,args.critical_low,not args.no_path)}
+            result={"offset":adaptive_step(args.offset,args.successes,args.critical_low,not args.no_path,args.window)}
         except ValueError as exc:
             p.error(str(exc))
     elif args.command=="fate":

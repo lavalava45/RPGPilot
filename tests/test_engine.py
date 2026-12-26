@@ -1,3 +1,5 @@
+import json
+import copy
 import sys
 import tempfile
 import unittest
@@ -18,7 +20,7 @@ class Tests(unittest.TestCase):
         self.assertGreater(len({tuple(engine.story().values()) for _ in range(100)}),95)
     def test_probability_exhaustive(self):
         for dc in range(1,31):
-            for skill in range(-4,6):
+            for skill in range(-4,7):
                 for situation in range(-5,6):
                     expected = 5 * sum(die + skill + situation >= dc for die in range(1,21))
                     self.assertEqual(engine.success_probability(dc,skill,situation),expected)
@@ -68,7 +70,7 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["RPGPilot 3.5", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
+        for marker in ["RPGPilot 3.6", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)
     def test_command_reference_and_discovery(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
@@ -91,16 +93,55 @@ class Tests(unittest.TestCase):
         self.assertEqual(engine.effective_dc(1,-2),1)
         self.assertEqual(engine.success_probability(engine.effective_dc(12,4),2),35)
     def test_adaptive_window(self):
-        for offset in (-2,0,2,4):
-            for successes in range(7):
-                for low in (False,True):
-                    for path in (False,True):
-                        expected=max(-2,offset-2) if low or successes<=2 else min(4,offset+2) if successes>=5 and path else offset
-                        self.assertEqual(engine.adaptive_step(offset,successes,low,path),expected)
+        self.assertEqual(engine.ADAPTIVE_WINDOWS, {"mini":4,"short":4,"medium":6,"long":8,"campaign":8,"open":8})
+        for window, lower, upper in [(4,1,3),(6,2,5),(8,2,6)]:
+            for offset in range(-2,5):
+                for successes in range(window+1):
+                    for low in (False,True):
+                        for path in (False,True):
+                            if low or successes <= lower:
+                                expected = max(-2,offset-(2 if successes==0 else 1))
+                            elif successes >= upper and path:
+                                expected = min(4,offset+(2 if successes==window else 1))
+                            else:
+                                expected = offset
+                            self.assertEqual(engine.adaptive_step(offset,successes,low,path,window),expected)
         for bad in (-1,7,True,2.5):
             with self.assertRaises(ValueError): engine.adaptive_step(0,bad)
-        with self.assertRaises(ValueError): engine.adaptive_step(1,5)
+        for bad in (-3,5,True,1.5):
+            with self.assertRaises(ValueError): engine.adaptive_step(bad,4)
+        for bad in (0,5,10,True):
+            with self.assertRaises(ValueError): engine.adaptive_step(0,3,window=bad)
+    def test_save_schema_example_and_invalid_shapes(self):
+        prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
+        example=json.loads(prompt.split("```json\n",1)[1].split("\n```",1)[0])
+        self.assertTrue(engine.validate_save(example)["shape_valid"])
+        self.assertTrue(engine.validate_save(example)["full_restore_candidate"])
+        public=copy.deepcopy(example)
+        public["kind"]="public"
+        public["CANON"]["facts"]=None
+        self.assertFalse(engine.validate_save(public)["full_restore_candidate"])
+        for key in ("game_id","time","CANON","STYLE","EVENTS"):
+            bad=copy.deepcopy(example)
+            del bad[key]
+            with self.assertRaises(ValueError): engine.validate_save(bad)
+        for schema in (True,2,None):
+            bad=copy.deepcopy(example)
+            bad["schema"]=schema
+            with self.assertRaises(ValueError): engine.validate_save(bad)
+        for key in ("checks","spends","triggers"):
+            bad=copy.deepcopy(example)
+            bad["EVENTS"][key]=[]
+            with self.assertRaises(ValueError): engine.validate_save(bad)
+        bad=copy.deepcopy(example)
+        del bad["RULES"]["menu"]
+        with self.assertRaises(ValueError): engine.validate_save(bad)
+    def test_art_direction_and_turn_contract(self):
+        prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
+        for marker in ["4–8 конкретных положительных стилевых тегов", "цветной комикс", "документальная фотография", "стилизованная 2D-анимация", "абстрактная сюрреалистическая графика", "/стиль визуальный", "временные наложения", "При первом знакомстве с важным NPC", "CANON-v1#epoch-1", "отложенных событий", "ID меню/варианта", "потолок базового модификатора +6", "не реконструируй", "Контракт игрового хода"]:
+            self.assertIn(marker.lower(),prompt.lower())
+        self.assertTrue(prompt.rstrip().endswith("на финале — развязка без искусственного меню."))
     def test_age_setup_and_priority(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
-        for marker in ["Число всегда означает возраст", "Быстрый старт предлагай сразу в первом вопросе", "всего три обязательных ответа", "6–7 лет:", "8–9 лет:", "10–12 лет:", "гибель героя", "согласованность канона → честность проверок → причинность и независимость мира → свобода действий игрока", "а не право получить желаемый результат", "В режимах 1–4 не адаптируй сложность автоматически", "6 новых завершённых значимых случайных d20-проверок"]:
+        for marker in ["Число всегда означает возраст", "Быстрый старт предлагай сразу в первом вопросе", "всего три обязательных ответа", "6–7 лет:", "8–9 лет:", "10–12 лет:", "гибель героя", "согласованность канона → честность проверок → причинность и независимость мира → свобода действий игрока", "а не право получить желаемый результат", "В режимах 1–4 не адаптируй сложность автоматически", "мини/короткая 4, средняя 6, большая/кампания/открытый мир 8"]:
             self.assertIn(marker,prompt)
