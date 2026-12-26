@@ -68,5 +68,13 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["RPGPilot 3.4", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
+        for marker in ["RPGPilot 3.4.1", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)
+    def test_command_reference_and_discovery(self):
+        prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
+        help_section=prompt.split("## Команды и помощь игроку\n",1)[1].split("### Подсказки интерфейса",1)[0]
+        commands=["команды","статус","инвентарь","карта","связи","улики","журнал","навыки","график","иллюстрация","титры","сохранить","загрузить","правила","пауза","визуализация","персонализация","стиль","шансы","судьба","prompt"]
+        for command in commands:
+            self.assertIn(f"- /{command} — ",help_section)
+        for marker in ["также /помощь, /help", "не увеличивают номер хода", "не расходуют очки судьбы", "Перед первой игровой сценой", "/статус · /карта · /журнал · /команды", "Доступно: /улики", "Не чаще одной такой подсказки за ход", "Полный справочник показывай только по запросу"]:
+            self.assertIn(marker,prompt)

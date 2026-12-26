@@ -20,7 +20,10 @@ Optional Python helper examples (from repository root):
 
 Helpers are stateless; the game master must persist the balance and check identity, prevent duplicate spends and enforce pre-roll authorisation.
 
+## New in 3.4.1
+The player sees a short command introduction before the first scene, a compact command strip under each turn's status and contextual tips when new options become useful. Type /команды, /помощь or /help for the full command reference at any point, including during setup or a pause. Help never advances game time or consumes resources.
+
 ## Development
 Run `python build.py` and `python -m unittest discover -s tests -v`. The numbered modules in rules/ are the canonical source. The skill package contains the generated prompt and optional Python helpers. Runtime saves are local and excluded from Git. Never publish personal game data.
 
-This is the 3.4 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality or LLM compliance. Prompt-only play depends on the host's capabilities.
+This is the 3.4.1 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality or LLM compliance. Prompt-only play depends on the host's capabilities.

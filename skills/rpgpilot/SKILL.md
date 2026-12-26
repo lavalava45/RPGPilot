@@ -1,6 +1,6 @@
 ---
 name: "RPGPilot"
-description: "Play RPGPilot 3.4 literary AI text RPGs with independent worlds, real dice, success chances, fate points, nine numbered setup questions, optional maps and personalization; export the current standalone prompt."
+description: "Play RPGPilot 3.4.1 literary AI text RPGs with independent worlds, real dice, success chances, fate points, nine numbered setup questions, optional maps and personalization; show command help and export the current standalone prompt."
 ---
 # RPGPilot — Living Worlds
 Every world is written. No story is predetermined.
