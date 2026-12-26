@@ -19,6 +19,32 @@ AXES = {
 }
 NAMES = "Ada Amina Anik Arlen Basma Cato Dalia Daren Edda Elin Farah Fenn Gita Hana Ilya Iona Jaro Kavi Leif Liora Luma Marek Nadi Nera Oren Pema Rafi Runa Sada Soren Tavi Tessa Uma Veda Wren Yara Zain Zora".split()
 FATE_BUDGETS = {"mini": 1, "short": 2, "medium": 3, "long": 4, "campaign": 2, "open": 2}
+DIFFICULTIES = {
+    "easy": (-2, 125, 125),
+    "standard": (0, 100, 100),
+    "hard": (2, 80, 75),
+    "hardcore": (4, 65, 50),
+    "adaptive": (0, 100, 100),
+}
+
+def difficulty_profile(mode):
+    offset, supplies, recovery = DIFFICULTIES[mode]
+    return dict(offset=offset, supplies_percent=supplies, recovery_percent=recovery)
+
+def effective_dc(base_dc, offset):
+    return max(1, base_dc + offset)
+
+def adaptive_step(offset, successes, critical_low=False, path_available=True):
+    """One completed non-overlapping six-check window; caller tracks check IDs."""
+    if type(offset) is not int or offset not in (-2, 0, 2, 4):
+        raise ValueError("invalid adaptive offset")
+    if type(successes) is not int or not 0 <= successes <= 6:
+        raise ValueError("successes must be an integer from 0 to 6")
+    if critical_low or successes <= 2:
+        return max(-2, offset-2)
+    if successes >= 5 and path_available:
+        return min(4, offset+2)
+    return offset
 
 def success_probability(dc, skill=0, situation=0):
     """Exact percentage for a single uniform d20 check (no fate)."""
@@ -80,6 +106,9 @@ def main():
     r=sub.add_parser("roll"); r.add_argument("dc",type=int); r.add_argument("--skill",type=int,default=0); r.add_argument("--situation",type=int,default=0)
     q=sub.add_parser("probability"); q.add_argument("dc",type=int); q.add_argument("--skill",type=int,default=0); q.add_argument("--situation",type=int,default=0)
     b=sub.add_parser("fate-budget"); b.add_argument("duration",choices=list(FATE_BUDGETS))
+    d=sub.add_parser("difficulty"); d.add_argument("mode",choices=list(DIFFICULTIES))
+    e=sub.add_parser("effective-dc"); e.add_argument("base_dc",type=int); e.add_argument("offset",type=int)
+    t=sub.add_parser("adaptive-step"); t.add_argument("offset",type=int); t.add_argument("successes",type=int); t.add_argument("--critical-low",action="store_true"); t.add_argument("--no-path",action="store_true")
     f=sub.add_parser("fate"); f.add_argument("dc",type=int); f.add_argument("--die",type=int,required=True); f.add_argument("--remaining",type=int,required=True); f.add_argument("--skill",type=int,default=0); f.add_argument("--situation",type=int,default=0)
     sub.add_parser("story")
     n=sub.add_parser("names"); n.add_argument("count",type=int)
@@ -90,6 +119,13 @@ def main():
     if args.command=="roll": result=roll(args.dc,args.skill,args.situation)
     elif args.command=="probability": result={"success_percent":success_probability(args.dc,args.skill,args.situation)}
     elif args.command=="fate-budget": result={"fate_budget":fate_budget(args.duration)}
+    elif args.command=="difficulty": result=difficulty_profile(args.mode)
+    elif args.command=="effective-dc": result={"dc":effective_dc(args.base_dc,args.offset)}
+    elif args.command=="adaptive-step":
+        try:
+            result={"offset":adaptive_step(args.offset,args.successes,args.critical_low,not args.no_path)}
+        except ValueError as exc:
+            p.error(str(exc))
     elif args.command=="fate":
         try:
             result=fate(args.dc,args.die,args.remaining,args.skill,args.situation)

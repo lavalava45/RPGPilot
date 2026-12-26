@@ -68,7 +68,7 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["RPGPilot 3.4.2", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
+        for marker in ["RPGPilot 3.5", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)
     def test_command_reference_and_discovery(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
@@ -83,3 +83,24 @@ class Tests(unittest.TestCase):
         visuals=prompt.split("### Автоматическое визуальное сопровождение\n",1)[1].split("## Команды и помощь игроку",1)[0]
         for marker in ["Режим 1 — только текст", "режим 2 — автоматические схемы", "режим 3 — автоматические художественные изображения", "Художественное сопровождение (режимы 3 и 4)", "Функциональное сопровождение (режимы 2 и 4)", "Перед первой игровой сценой", "При первом знакомстве с важным NPC", "при первом посещении необычной значимой локации", "с 3-го полноценного хода", "к 5-му ходу", "На финале", "обнови карту", "детективную схему", "не более одной автоматической художественной генерации", "действительно вызови доступный генератор", "считай пропуск или ошибку успешной иллюстрацией", "не повторяй неработающий вызов", "визуальный паспорт с устойчивым ID", "Каждую последующую генерацию с этим героем", "ранее утверждённое изображение как референс", "Не заменяй лицо", "сохраняя остальные", "Не принимай случайные ошибки генератора за новые факты мира", "номер последнего успешного художественного изображения", "не генерируй титры повторно"]:
             self.assertIn(marker,visuals)
+    def test_difficulty_profiles_and_dc(self):
+        expected={"easy":(-2,125,125),"standard":(0,100,100),"hard":(2,80,75),"hardcore":(4,65,50),"adaptive":(0,100,100)}
+        for mode,(offset,supplies,recovery) in expected.items():
+            self.assertEqual(engine.difficulty_profile(mode),dict(offset=offset,supplies_percent=supplies,recovery_percent=recovery))
+            self.assertEqual(engine.effective_dc(12,offset),12+offset)
+        self.assertEqual(engine.effective_dc(1,-2),1)
+        self.assertEqual(engine.success_probability(engine.effective_dc(12,4),2),35)
+    def test_adaptive_window(self):
+        for offset in (-2,0,2,4):
+            for successes in range(7):
+                for low in (False,True):
+                    for path in (False,True):
+                        expected=max(-2,offset-2) if low or successes<=2 else min(4,offset+2) if successes>=5 and path else offset
+                        self.assertEqual(engine.adaptive_step(offset,successes,low,path),expected)
+        for bad in (-1,7,True,2.5):
+            with self.assertRaises(ValueError): engine.adaptive_step(0,bad)
+        with self.assertRaises(ValueError): engine.adaptive_step(1,5)
+    def test_age_setup_and_priority(self):
+        prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
+        for marker in ["Число всегда означает возраст", "Быстрый старт предлагай сразу в первом вопросе", "всего три обязательных ответа", "6–7 лет:", "8–9 лет:", "10–12 лет:", "гибель героя", "согласованность канона → честность проверок → причинность и независимость мира → свобода действий игрока", "а не право получить желаемый результат", "В режимах 1–4 не адаптируй сложность автоматически", "6 новых завершённых значимых случайных d20-проверок"]:
+            self.assertIn(marker,prompt)

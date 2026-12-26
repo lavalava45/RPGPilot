@@ -5,7 +5,7 @@
 AI-powered text RPG engine and AI Dungeon Master for ChatGPT, Claude and other LLMs. Play solo interactive fiction with real dice, persistent world rules, literary storytelling and optional maps. No separate app required for prompt-only play.
 
 ## Play
-Copy [the current standalone prompt](skills/rpgpilot/PROMPT.md) into a new chat. Answer nine numbered setup questions. In COS, import the skill folder or its GitHub URL, then select RPGPilot in chat. Say `/prompt` to request the current standalone prompt without starting a game.
+Copy [the current standalone prompt](skills/rpgpilot/PROMPT.md) into a new chat. Enter the player's age directly and choose full setup (nine questions) or quick start (age, setting and genre only). In COS, import the skill folder or its GitHub URL, then select RPGPilot in chat. Say `/prompt` to request the current standalone prompt without starting a game.
 
 On Windows, double-click `COPY-PROMPT.cmd` to build and copy the current prompt to the clipboard. Python 3.10+ required. The standalone prompt is also committed for users without Python.
 
@@ -26,7 +26,12 @@ The player sees a short command introduction before the first scene, a compact c
 ## New in 3.4.2
 Visual modes automatically trigger opening artwork, key NPC portraits and locations, scenes roughly every 3–5 turns, and an illustrated epilogue; maps and investigation diagrams update when known world facts change. The GM records a stable visual profile for the protagonist and recurring NPCs, reuses prior image references when supported, and changes appearance only for established story events or player-approved choices. Text-only mode stays text-only unless the player explicitly requests an image. If a tool or quota is unavailable, the GM explains the limitation and continues with text instead of pretending an image exists.
 
+## New in 3.5
+Player agency means freedom to attempt actions, not guaranteed outcomes. Safety, age suitability, canon, fair checks and causality take precedence over fulfilling wishes. Four fixed difficulty profiles use DC offsets −2/0/+2/+4, distinct starting consumables, recovery and failure stakes. Adaptive mode starts at standard and evaluates non-overlapping windows of six meaningful random checks, adjusting only not-yet-fixed future DCs. Explicit age bands prohibit lethal protagonist stakes for young children, including hardcore mode. Quick start is offered immediately alongside the direct age question.
+
+Optional helper examples: `python skills/rpgpilot/engine.py difficulty hardcore`, `python skills/rpgpilot/engine.py effective-dc 12 4`, `python skills/rpgpilot/engine.py adaptive-step 0 5`. Helpers do not persist campaign state.
+
 ## Development
 Run `python build.py` and `python -m unittest discover -s tests -v`. The numbered modules in rules/ are the canonical source. The skill package contains the generated prompt and optional Python helpers. Runtime saves are local and excluded from Git. Never publish personal game data.
 
-This is the 3.4.2 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality, image consistency or LLM compliance. Prompt-only play depends on the host's capabilities.
+This is the 3.5 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality, image consistency or LLM compliance. Prompt-only play depends on the host's capabilities.
