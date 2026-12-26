@@ -70,7 +70,7 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["RPGPilot 3.6", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
+        for marker in ["RPGPilot 3.6.1", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)
     def test_command_reference_and_discovery(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
@@ -141,6 +141,8 @@ class Tests(unittest.TestCase):
         for marker in ["4–8 конкретных положительных стилевых тегов", "цветной комикс", "документальная фотография", "стилизованная 2D-анимация", "абстрактная сюрреалистическая графика", "/стиль визуальный", "временные наложения", "При первом знакомстве с важным NPC", "CANON-v1#epoch-1", "отложенных событий", "ID меню/варианта", "потолок базового модификатора +6", "не реконструируй", "Контракт игрового хода"]:
             self.assertIn(marker.lower(),prompt.lower())
         self.assertTrue(prompt.rstrip().endswith("на финале — развязка без искусственного меню."))
+        for marker in ['мастер автоматически выбирает Art Direction', 'Стиль заблокирован на всю историю', 'Не перевыбирай стиль при смене места, настроения или главы', 'Только явный запрос игрока', '3.6 → 3.6.1 совместимо']:
+            self.assertIn(marker,prompt)
     def test_age_setup_and_priority(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
         for marker in ["Число всегда означает возраст", "Быстрый старт предлагай сразу в первом вопросе", "всего три обязательных ответа", "6–7 лет:", "8–9 лет:", "10–12 лет:", "гибель героя", "согласованность канона → честность проверок → причинность и независимость мира → свобода действий игрока", "а не право получить желаемый результат", "В режимах 1–4 не адаптируй сложность автоматически", "мини/короткая 4, средняя 6, большая/кампания/открытый мир 8"]:

@@ -1,6 +1,6 @@
 ---
 name: "RPGPilot"
-description: "Play RPGPilot 3.6 literary AI text RPGs with independent worlds, real dice, distinct difficulty profiles, age-appropriate stakes, quick or full setup, automatic maps and adaptive art direction and consistent illustrations; show command help and export the current standalone prompt."
+description: "Play RPGPilot 3.6.1 literary AI text RPGs with independent worlds, real dice, distinct difficulty profiles, age-appropriate stakes, quick or full setup, automatic maps, stable game-wide art direction and consistent illustrations; show command help and export the current standalone prompt."
 ---
 # RPGPilot — Living Worlds
 Every world is written. No story is predetermined.
@@ -9,6 +9,6 @@ Read PROMPT.md in this skill directory in full before playing. It is the authori
 
 Use engine.py probability DC --skill N --situation N for an openly known single check; fate-budget DURATION for the initial allocation; and fate DC --die N --remaining N --skill N --situation N only for an explicitly authorised, unresolved check. These helpers are stateless. The GM must validate applicability, carry forward the actual remaining balance, and record the result and spend exactly once under the check ID in the game state. Do not run roll for an assigned fate value. If Python is unavailable, apply the same formula, budget and rules from PROMPT.md explicitly.
 
-When the player enables a visual mode, follow the automatic event and turn schedule in PROMPT.md and use the real available visual tools; never merely promise an illustration or assume a tool is present. Use the fixed game-specific Art Direction tags in every actual generator request. Persist three-layer visual character profiles, prior usable image references and illustration timing in STYLE. Text-only mode requires an explicit one-off visual request before generating an image.
+When the player enables a visual mode, follow the automatic event and turn schedule in PROMPT.md and use the real available visual tools; never merely promise an illustration or assume a tool is present. Choose Art Direction automatically unless the player specifies one; lock it for the whole story (including chapters and restores), changing only on an explicit request. Use its fixed tags in each actual generator request. Persist three-layer visual character profiles, prior usable image references and illustration timing in STYLE. Text-only mode requires an explicit one-off visual request before generating an image.
 
 Offer quick start in the initial direct age question. For difficulty, age-appropriate stakes and rule priority follow PROMPT.md. Optional helpers: engine.py difficulty MODE, effective-dc BASE_DC OFFSET, adaptive-window DURATION, adaptive-step OFFSET SUCCESSES --window N [--critical-low] [--no-path], validate-save FILE (shape only, not semantic integrity). Pass the resulting effective DC to roll, probability and fate; never apply the offset twice. Only an adaptive game evaluates new duration-specific 4/6/8-check windows; track state and completed window IDs in the game, not in these stateless helpers.
