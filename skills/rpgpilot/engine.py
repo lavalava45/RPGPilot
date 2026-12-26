@@ -18,12 +18,37 @@ AXES = {
     "opposition": ["rival", "institution", "environment", "competing faction", "conflicting obligations"],
 }
 NAMES = "Ada Amina Anik Arlen Basma Cato Dalia Daren Edda Elin Farah Fenn Gita Hana Ilya Iona Jaro Kavi Leif Liora Luma Marek Nadi Nera Oren Pema Rafi Runa Sada Soren Tavi Tessa Uma Veda Wren Yara Zain Zora".split()
-def roll(dc, skill=0, situation=0):
-    die = secrets.randbelow(20) + 1
+FATE_BUDGETS = {"mini": 1, "short": 2, "medium": 3, "long": 4, "campaign": 2, "open": 2}
+
+def success_probability(dc, skill=0, situation=0):
+    """Exact percentage for a single uniform d20 check (no fate)."""
+    return 5 * max(0, min(20, 21 + skill + situation - dc))
+
+def fate_budget(duration):
+    return FATE_BUDGETS[duration]
+
+def _resolve(dc, skill, situation, die):
     margin = die + skill + situation - dc
     grade = ("serious_failure" if margin <= -6 else "failure" if margin < 0 else
              "success" if margin < 5 else "significant" if margin < 10 else "exceptional")
     return dict(dc=dc, skill=skill, situation=situation, die=die, total=die+skill+situation, margin=margin, grade=grade)
+
+def roll(dc, skill=0, situation=0):
+    return _resolve(dc, skill, situation, secrets.randbelow(20) + 1)
+
+def fate(dc, die, remaining, skill=0, situation=0):
+    """Resolve an explicitly authorised pre-roll choice, returning the new balance.
+
+    The caller owns the check lifecycle, persisted balance and event IDs.
+    This pure helper never generates a random number or writes game state.
+    """
+    if type(die) is not int or not 1 <= die <= 20:
+        raise ValueError("fate die must be an integer from 1 to 20")
+    if type(remaining) is not int or remaining < 1:
+        raise ValueError("no valid fate balance available")
+    result = _resolve(dc, skill, situation, die)
+    result.update(source="fate", fate_spent=1, fate_remaining=remaining-1)
+    return result
 def story():
     return {k: secrets.choice(v) for k,v in AXES.items()}
 def names(count):
@@ -53,6 +78,9 @@ def main():
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="command",required=True)
     r=sub.add_parser("roll"); r.add_argument("dc",type=int); r.add_argument("--skill",type=int,default=0); r.add_argument("--situation",type=int,default=0)
+    q=sub.add_parser("probability"); q.add_argument("dc",type=int); q.add_argument("--skill",type=int,default=0); q.add_argument("--situation",type=int,default=0)
+    b=sub.add_parser("fate-budget"); b.add_argument("duration",choices=list(FATE_BUDGETS))
+    f=sub.add_parser("fate"); f.add_argument("dc",type=int); f.add_argument("--die",type=int,required=True); f.add_argument("--remaining",type=int,required=True); f.add_argument("--skill",type=int,default=0); f.add_argument("--situation",type=int,default=0)
     sub.add_parser("story")
     n=sub.add_parser("names"); n.add_argument("count",type=int)
     a=sub.add_parser("resonance"); a.add_argument("kind",choices=["atmosphere","allusion","mechanic","main_plot"]); a.add_argument("turn",type=int); a.add_argument("--last",type=int,default=-5)
@@ -60,6 +88,13 @@ def main():
     v=sub.add_parser("verify"); v.add_argument("path"); v.add_argument("digest")
     args=p.parse_args()
     if args.command=="roll": result=roll(args.dc,args.skill,args.situation)
+    elif args.command=="probability": result={"success_percent":success_probability(args.dc,args.skill,args.situation)}
+    elif args.command=="fate-budget": result={"fate_budget":fate_budget(args.duration)}
+    elif args.command=="fate":
+        try:
+            result=fate(args.dc,args.die,args.remaining,args.skill,args.situation)
+        except ValueError as exc:
+            p.error(str(exc))
     elif args.command=="story": result=story()
     elif args.command=="names": result=names(args.count)
     elif args.command=="resonance": result=resonance(args.kind,args.turn,args.last)

@@ -16,6 +16,31 @@ class Tests(unittest.TestCase):
     def test_story(self):
         self.assertEqual(set(engine.story()),set(engine.AXES))
         self.assertGreater(len({tuple(engine.story().values()) for _ in range(100)}),95)
+    def test_probability_exhaustive(self):
+        for dc in range(1,31):
+            for skill in range(-4,6):
+                for situation in range(-5,6):
+                    expected = 5 * sum(die + skill + situation >= dc for die in range(1,21))
+                    self.assertEqual(engine.success_probability(dc,skill,situation),expected)
+    def test_probability_examples_and_limits(self):
+        for dc,skill,expected in [(12,2,55),(14,3,50),(15,1,35),(10,3,70),(30,0,0),(1,0,100)]:
+            self.assertEqual(engine.success_probability(dc,skill),expected)
+    def test_fate_budgets(self):
+        self.assertEqual([engine.fate_budget(d) for d in ["mini","short","medium","long","campaign","open"]],[1,2,3,4,2,2])
+    def test_fate_spend_without_randomness(self):
+        with patch("engine.secrets.randbelow",side_effect=AssertionError("fate must not roll")):
+            first=engine.fate(15,20,2,1)
+            self.assertEqual((first["total"],first["grade"],first["source"],first["fate_remaining"],first["fate_spent"]),(21,"significant","fate",1,1))
+            second=engine.fate(12,1,first["fate_remaining"])
+            self.assertEqual((second["die"],second["grade"],second["fate_remaining"]),(1,"serious_failure",0))
+            with self.assertRaises(ValueError): engine.fate(10,20,second["fate_remaining"])
+            self.assertEqual(engine.fate(25,20,1)["grade"],"failure")
+    def test_fate_invalid_inputs(self):
+        with patch("engine.secrets.randbelow",side_effect=AssertionError("invalid request must not roll")):
+            for die in (0,21,-1,1.5,True,"20"):
+                with self.assertRaises(ValueError): engine.fate(10,die,2)
+            for remaining in (0,-1,1.5,True,"2"):
+                with self.assertRaises(ValueError): engine.fate(10,20,remaining)
     def test_names(self):
         self.assertEqual(len(set(engine.names(30))),30)
     def test_palette(self):
@@ -43,5 +68,5 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8"]:
+        for marker in ["RPGPilot 3.4", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)

@@ -9,7 +9,18 @@ Copy [the current standalone prompt](skills/rpgpilot/PROMPT.md) into a new chat.
 
 On Windows, double-click `COPY-PROMPT.cmd` to build and copy the current prompt to the clipboard. Python 3.10+ required. The standalone prompt is also committed for users without Python.
 
+## New in 3.4
+Action menus show the exact chance of success for openly known single d20 checks by default. Use /шансы to switch between tactical, balanced and immersive displays. Fate points allow the player to assign a die value (1–20) before a roll, once per point, e.g. `4, судьба 20`. Budgets are 1/2/3/4 for mini/short/medium/long games and 2 per chapter for campaigns/open worlds. No reroll, no automatic victory, no carryover between chapters.
+
+Optional Python helper examples (from repository root):
+
+- `python skills/rpgpilot/engine.py probability 15 --skill 1` → 35%.
+- `python skills/rpgpilot/engine.py fate-budget short` → 2 points.
+- `python skills/rpgpilot/engine.py fate 15 --die 20 --remaining 2 --skill 1` → total 21, 1 point remaining.
+
+Helpers are stateless; the game master must persist the balance and check identity, prevent duplicate spends and enforce pre-roll authorisation.
+
 ## Development
 Run `python build.py` and `python -m unittest discover -s tests -v`. The numbered modules in rules/ are the canonical source. The skill package contains the generated prompt and optional Python helpers. Runtime saves are local and excluded from Git. Never publish personal game data.
 
-This is an initial 3.3 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality or LLM compliance. Prompt-only play depends on the host's capabilities.
+This is the 3.4 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality or LLM compliance. Prompt-only play depends on the host's capabilities.
