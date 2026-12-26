@@ -2,7 +2,7 @@
 
 **Every world is written. No story is predetermined.**
 
-[![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Release 3.6.1](https://github.com/lavalava45/RPGPilot/releases/tag/v3.6.1)
+[![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Release 4.0](https://github.com/lavalava45/RPGPilot/releases/tag/v4.0.0)
 
 AI-powered tabletop-style text RPG engine and Dungeon Master for ChatGPT, Claude and other LLMs. Build an original, age-appropriate adventure in chat, explore freely, roll dice, and live with the consequences. No separate app or API key required for prompt-only play.
 
@@ -16,7 +16,7 @@ AI-powered tabletop-style text RPG engine and Dungeon Master for ChatGPT, Claude
 |---|---|
 | Any compatible chat model | Copy the contents of [PROMPT.md](skills/rpgpilot/PROMPT.md) into a new chat. The standalone prompt is in Russian; the GM uses the player's language. |
 | Chat On Steroids (COS) | Import the `skills/rpgpilot` folder (or use the repository's skill import if supported), then select RPGPilot in chat. |
-| Windows, one click | Run `COPY-PROMPT.cmd` from the repository to rebuild and copy the prompt. Requires Python 3.10+. |
+| Windows, one click | Run `COPY-PROMPT.cmd` from the repository or unpacked skill to rebuild and copy the prompt. Requires Python 3.10+. |
 | Release download | Download the standalone prompt or the skill ZIP from [Releases](https://github.com/lavalava45/RPGPilot/releases). No Python needed for the ready-made prompt. |
 
 **Быстрый старт:** вставь промпт в новый чат и напиши, например, `52, быстрый старт`. Затем выбери мир и жанр. Для полного режима ответь на девять вопросов. На любом ходу можно ввести номер, описать собственное действие или открыть `/команды`.
@@ -39,7 +39,7 @@ flowchart TD
 | Area | What the engine provides |
 |---|---|
 | Player agency | Numbered action menu, free-form and combined actions, experimental strategies, real consequences |
-| Character | Genre-specific skills, bounded resources, inventory, advancement up to +6 |
+| Character | Genre-specific skills, bounded resources, inventory-aware choices with highlighted useful items, advancement up to +6 |
 | Dice | d20 checks, precommitted DC/modifiers/stakes, exact open-check probabilities, five outcome grades |
 | Fate | Limited points: choose a d20 result before the roll, never rewrite a completed check |
 | World | Procedural story axes, diverse names, fixed canon, causal events, NPC-specific goals/knowledge |
@@ -49,9 +49,9 @@ flowchart TD
 | Narrative | Age-appropriate literary prose, dialogue, original cultural artifacts, multiple narrative forms |
 | Visuals | Automatic maps, investigation diagrams, graphs, title art, NPC portraits, scenes and epilogue when tools support them |
 | Art direction | One automatically selected, stable game-wide medium/palette/tag set; optional player override |
-| State | Versioned JSON public/full exports, checkpoints, check IDs, event provenance, explicit restoration |
+| State | Versioned JSON public/full exports, authenticated local snapshots, checkpoints, event provenance, explicit restoration |
 | Personalization | Opt-in, abstract safe interests; no sensitive personal facts, no hidden changes to the main plot |
-| Interface | 21 grouped commands, compact status, contextual tips, tactical/balanced/immersive odds display |
+| Interface | 21 grouped commands plus `/prmopt` alias, compact status, contextual tips, tactical/balanced/immersive odds display |
 
 Age suitability applies to prose, stakes, documents and images at every difficulty. Younger players can lose a goal or an adventure without lethal protagonist stakes. Adult games can remain challenging and serious.
 
@@ -147,7 +147,7 @@ Commands do not advance time, roll dice or spend resources. Natural-language req
 | `/навыки` — skills | `/улики` — clues | `/визуализация` — visual mode | `/пауза` — pause |
 | `/судьба` — fate | `/журнал` — journal | `/персонализация` — personalization | `/сохранить` — export |
 | `/график` — graph | | `/стиль` — style | `/загрузить` — load |
-| | | `/шансы` — odds display | `/prompt` — exact current prompt |
+| | | `/шансы` — odds display | `/prompt`, `/prmopt` — exact current prompt |
 
 Help aliases: `/помощь`, `/help`. Artistic style: `/стиль визуальный`. Full save with spoiler warning: `/сохранить полное`.
 
@@ -162,11 +162,42 @@ flowchart LR
     B -. "Cannot restore hidden canon" .-> F["Request full save or explicit reconstruction"]
 ```
 
-Saves use schema 1 with stable entity IDs and separate canon, character, world, NPC, quests, rules, events, style and personalization blocks. Full exports require confirmation because they include spoilers. A public save is not enough to restore hidden facts faithfully. Runtime saves are local and excluded from Git; actual persistence depends on the host. Version 3.6 saves remain compatible with 3.6.1; older rules require explicit migration.
+Saves use schema 1 with stable entity IDs and separate canon, character, world, NPC, quests, rules, events, style and personalization blocks. Full exports require confirmation because they include spoilers. A public save is not enough to restore hidden facts faithfully. Runtime saves are local and excluded from Git; actual persistence depends on the host. Standalone 3.6.x saves are not automatically trusted as authenticated 4.0 code-runtime sessions; older versions require explicit migration.
+
+## Two working modes: standalone or persistent runtime
+
+The **standalone prompt** works in a compatible text-chat model without installation. The **enhanced COS/CLI mode** adds deterministic local state: d20 rolls, exact odds, Fate points, item charges, resources, experience, time, NPC deadlines, world clocks and authenticated saves are updated in Python rather than by the LLM. The model creates the story and describes only confirmed outcomes. Python 3.10+, no third-party dependencies.
+
+```mermaid
+flowchart TD
+    P["Player action"] --> L["LLM: propose scene & consequences"]
+    L --> V["Runtime: validate & precommit"]
+    V --> Q{"New open check?"}
+    Q -->|Yes| C["Player: roll, fate, change, cancel"]
+    C --> R["Runtime: resolve once"]
+    Q -->|No| R
+    R --> S["Atomic save / audit / world clocks"]
+    S --> D["LLM narrates actual result"]
+    D --> P
+```
+
+```sh
+python -m runtime preflight examples/demo-scenario.json
+python -m runtime init games/demo examples/demo-scenario.json
+python -m runtime show games/demo status
+python -m runtime apply games/demo examples/action-propose.json
+python -m runtime apply games/demo examples/action-confirm.json
+python -m runtime show games/demo inventory
+python -m runtime checkpoint games/demo
+```
+
+Recovery: `python -m runtime recover games/demo games/demo/backups/seq-000002.json` verifies the checkpoint and quarantines the previous state. The code cannot certify literary quality: a genre-aware narrative gate validates structural criteria, while originality and credibility need human/model qualitative assessment.
+
+**Selective modules** are generated from the same `rules/` source. Run `python build.py --edition enhanced --visual --adaptive --persistence --personalization` or enable only the features chosen for this adventure. The default enhanced edition omits optional sections. Generated `skills/rpgpilot/source/`, `modules/`, and `RUNTIME.md` are packaged with the skill. See [Architecture](docs/ARCHITECTURE.md) and [Testing](docs/TESTING.md).
 
 ## Optional Python helpers
 
-Python 3.10+; no third-party dependencies or network access. All helpers are stateless: the GM must record checks, balances and state transitions.
+Python 3.10+; no third-party dependencies or network access. The legacy helpers below remain stateless for compatibility; for persistent play use `python -m runtime`.
 
 ```sh
 python skills/rpgpilot/engine.py probability 15 --skill 1
@@ -184,11 +215,14 @@ The validator checks save shape, not semantic integrity or secrecy. If a compati
 
 | Path | Purpose |
 |---|---|
-| `rules/01-core.md` … `05-interface.md` | Canonical modular instructions |
+| `rules/01-core.md` … `05-interface.md` | Canonical single-source gameplay rules |
 | `skills/rpgpilot/PROMPT.md` | Generated, ready-to-paste standalone prompt |
-| `skills/rpgpilot/SKILL.md` | Skill entry point |
-| `skills/rpgpilot/engine.py` | Optional mechanical helpers |
-| `tests/test_engine.py` | Automated tests |
+| `skills/rpgpilot/SKILL.md` | COS skill entry point with runtime protocol |
+| `skills/rpgpilot/engine.py` | Optional stateless mechanical helpers |
+| `skills/rpgpilot/source/`, `modules/`, `ENHANCED.md` | Generated modular prompts |
+| `runtime/` | Persistent transaction engine and JSON CLI |
+| `examples/` | Complete story and action fixtures |
+| `tests/` | Unit, integration, corruption, 100-turn and behavioral fixtures |
 | `COPY-PROMPT.cmd` | Windows build & copy |
 | `CHANGELOG.md` | Release history |
 
@@ -199,6 +233,6 @@ python -m unittest discover -s tests -v
 
 ## Scope and limits
 
-RPGPilot is a prompt-driven RPG framework, not a standalone executable game or fully deterministic simulator. Model compliance, context retention, persistence and image quality depend on the platform. Tests cover helper math, schema shape and packaging/rule checks; they do not prove faithful long campaigns or pixel-identical character images. Personalization is optional and restricted to safe abstract interests. No personal game data belongs in this repository.
+RPGPilot 4.0 includes a headless Python game-state engine **when the host can execute local tools**; otherwise it remains a standalone prompt, subject to model context limits. Tests establish arithmetic, persistence, recovery and invariants, **not** creative quality, LLM obedience or pixel-identical art. Visual tools and quotas vary. Personalization remains optional and privacy-sensitive; do not commit private games or signing keys.
 
 **Every world is written. No story is predetermined.**

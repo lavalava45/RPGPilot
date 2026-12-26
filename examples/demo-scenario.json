@@ -1,0 +1,28 @@
+{
+  "game_id": "demo",
+  "age": 40,
+  "difficulty": "standard",
+  "duration": "short",
+  "canon": {"cause": "Unrepaired filtration valve", "witness": "Saw the diver emerge at dusk"},
+  "story": {
+    "genre": "detective",
+    "conflict": "The seawall filtration system has begun to fail.",
+    "npc_plans": [
+      {"id": "inspector", "goal": "Protect public safety", "next_step": "Inspect sealed records", "due": 2, "motive": "Prevention of accidents"},
+      {"id": "engineer", "goal": "Save a failing family business", "next_step": "Collect water samples", "due": 4, "motive": "Keep the workshop open"}
+    ],
+    "dilemmas": ["Disclose uncertain evidence or lose a witness"],
+    "endings": ["Public repairs", "Private settlement", "Failure and evacuation"],
+    "routes": ["Scientific investigation", "Interview residents"],
+    "explanations": ["Sabotage", "Poor maintenance"],
+    "clues": ["Inspection log dates", "Corrosion pattern"],
+    "reinterpretation": "Records interpreted as sabotage may instead reveal a covered-up accident."
+  },
+  "skills": {"technology": 2, "persuasion": 1},
+  "resources": {"energy": {"current": 6, "maximum": 6}},
+  "inventory": {
+    "torch": {"name": "Portable torch", "quantity": 1, "skills": ["technology"], "bonus": 2, "consumable": false},
+    "battery": {"name": "Spare battery", "quantity": 2, "skills": ["technology"], "bonus": 1, "consumable": true}
+  },
+  "art_direction": {"medium": "ink graphic novel", "locked": true, "version": 1}
+}

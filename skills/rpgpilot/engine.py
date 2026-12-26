@@ -86,20 +86,27 @@ def validate_save(data):
     return {"schema": 1, "kind": data["kind"], "rules_version": data["rules_version"], "shape_valid": True, "full_restore_candidate": data["kind"] == "full"}
 
 
+def validate_situation(situation):
+    if type(situation) is not int or not -4 <= situation <= 4:
+        raise ValueError("situation must be an integer from -4 to 4")
+
 def success_probability(dc, skill=0, situation=0):
     """Exact percentage for a single uniform d20 check (no fate)."""
+    validate_situation(situation)
     return 5 * max(0, min(20, 21 + skill + situation - dc))
 
 def fate_budget(duration):
     return FATE_BUDGETS[duration]
 
 def _resolve(dc, skill, situation, die):
+    validate_situation(situation)
     margin = die + skill + situation - dc
     grade = ("serious_failure" if margin <= -6 else "failure" if margin < 0 else
              "success" if margin < 5 else "significant" if margin < 10 else "exceptional")
     return dict(dc=dc, skill=skill, situation=situation, die=die, total=die+skill+situation, margin=margin, grade=grade)
 
 def roll(dc, skill=0, situation=0):
+    validate_situation(situation)
     return _resolve(dc, skill, situation, secrets.randbelow(20) + 1)
 
 def fate(dc, die, remaining, skill=0, situation=0):

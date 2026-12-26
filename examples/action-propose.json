@@ -1,0 +1,1 @@
+{"type":"propose","id":"CH-17","label":"Inspect the rusted valve","skill":"technology","base_dc":12,"situation":0,"item_id":"torch","time_cost":1,"stakes":{"success":{"resources":{"energy":-1}},"failure":{"resources":{"energy":-2}}}}

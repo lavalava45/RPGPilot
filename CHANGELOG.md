@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.0 — Living Worlds Runtime
+
+- Preserve the complete, ready-to-paste standalone prompt and a real COS skill, while adding an opt-in modular enhanced edition built from the same numbered rules source.
+- New headless JSON CLI in `runtime/`: authenticated, atomic sessions; precommitted open and free-form checks; real d20, Fate, situational and inventory bonuses; consumable item charges; bounded resource and recovery effects; skill advancement; adaptive difficulty.
+- Independent NPC deadlines and plans, private knowledge, causal world clocks, pending events, chapters tied to fulfilled milestones, non-spoiler exports, authenticated checkpoints and explicit branch-aware recovery.
+- Genre-aware structural story preflight and optional anonymized fingerprints to reject repeat story cores. The structural gate is **not** a claim of literary quality.
+- Meaningful inventory hints appear directly in action choices, without inventing or requiring items. Text-only, visual and personalization behavior remain opt-in as before, and art direction stays stable for the game.
+- `/prmopt` alias for `/prompt` and a one-click Windows `COPY-PROMPT.cmd` supplied both at repository root and in the skill archive.
+- Integration, regression, corruption, stale-writer, checkpoint-branch, portability and 100-turn tests; adversarial behavioral fixtures documented separately from the automatically verified code.
+
+## 3.6.2 — Fair checks and story quality
+
+Pre-roll confirmation for new open checks, bounded situational modifiers, genre-specific story quality gate, independent NPC plans and manual behavioral benchmark.
+
 ## 3.6.1 — Compact rules & consistent art direction
 
 - Automatically choose a visual style once, lock it through chapters and restores, unless the player explicitly requests a change.

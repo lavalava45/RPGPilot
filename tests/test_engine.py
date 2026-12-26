@@ -21,7 +21,7 @@ class Tests(unittest.TestCase):
     def test_probability_exhaustive(self):
         for dc in range(1,31):
             for skill in range(-4,7):
-                for situation in range(-5,6):
+                for situation in range(-4,5):
                     expected = 5 * sum(die + skill + situation >= dc for die in range(1,21))
                     self.assertEqual(engine.success_probability(dc,skill,situation),expected)
     def test_probability_examples_and_limits(self):
@@ -70,7 +70,7 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["RPGPilot 3.6.1", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
+        for marker in ["RPGPilot 4.0", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)
     def test_command_reference_and_discovery(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
@@ -147,3 +147,9 @@ class Tests(unittest.TestCase):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")
         for marker in ["Число всегда означает возраст", "Быстрый старт предлагай сразу в первом вопросе", "всего три обязательных ответа", "6–7 лет:", "8–9 лет:", "10–12 лет:", "гибель героя", "согласованность канона → честность проверок → причинность и независимость мира → свобода действий игрока", "а не право получить желаемый результат", "В режимах 1–4 не адаптируй сложность автоматически", "мини/короткая 4, средняя 6, большая/кампания/открытый мир 8"]:
             self.assertIn(marker,prompt)
+
+    def test_situation_limits(self):
+        with patch("engine.secrets.randbelow", side_effect=AssertionError("invalid must not roll")):
+            for bad in (-5,5,True,1.5):
+                for fn in (lambda: engine.roll(12,situation=bad),lambda: engine.success_probability(12,situation=bad),lambda: engine.fate(12,20,1,situation=bad)):
+                    with self.assertRaises(ValueError): fn()
