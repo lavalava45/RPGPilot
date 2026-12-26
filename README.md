@@ -23,7 +23,10 @@ Helpers are stateless; the game master must persist the balance and check identi
 ## New in 3.4.1
 The player sees a short command introduction before the first scene, a compact command strip under each turn's status and contextual tips when new options become useful. Type /команды, /помощь or /help for the full command reference at any point, including during setup or a pause. Help never advances game time or consumes resources.
 
+## New in 3.4.2
+Visual modes automatically trigger opening artwork, key NPC portraits and locations, scenes roughly every 3–5 turns, and an illustrated epilogue; maps and investigation diagrams update when known world facts change. The GM records a stable visual profile for the protagonist and recurring NPCs, reuses prior image references when supported, and changes appearance only for established story events or player-approved choices. Text-only mode stays text-only unless the player explicitly requests an image. If a tool or quota is unavailable, the GM explains the limitation and continues with text instead of pretending an image exists.
+
 ## Development
 Run `python build.py` and `python -m unittest discover -s tests -v`. The numbered modules in rules/ are the canonical source. The skill package contains the generated prompt and optional Python helpers. Runtime saves are local and excluded from Git. Never publish personal game data.
 
-This is the 3.4.1 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality or LLM compliance. Prompt-only play depends on the host's capabilities.
+This is the 3.4.2 implementation, not a validated long-campaign simulator. Programmatic checks cover helpers and packaging, not literary quality, image consistency or LLM compliance. Prompt-only play depends on the host's capabilities.
