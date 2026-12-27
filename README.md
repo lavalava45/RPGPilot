@@ -4,7 +4,7 @@
 
 [![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Release 4.0](https://github.com/lavalava45/RPGPilot/releases/tag/v4.0.0)
 
-AI-powered tabletop-style text RPG engine and Dungeon Master for ChatGPT, Claude and other LLMs. Build an original, age-appropriate adventure in chat, explore freely, roll dice, and live with the consequences. No separate app or API key required for prompt-only play.
+AI-powered tabletop-style text RPG engine and Dungeon Master for Codex, Claude Code, Antigravity and other compatible AI agents. Also playable as a standalone prompt in ChatGPT, Claude and other LLM chats. Build an original, age-appropriate adventure, explore freely, roll dice, and live with the consequences. No separate app or API key required for prompt-only play.
 
 [**Get the latest release**](https://github.com/lavalava45/RPGPilot/releases/latest) · [**Standalone prompt (RU)**](skills/rpgpilot/PROMPT.md) · [**Skill**](skills/rpgpilot/SKILL.md) · [**Changelog**](CHANGELOG.md)
 
@@ -15,9 +15,27 @@ AI-powered tabletop-style text RPG engine and Dungeon Master for ChatGPT, Claude
 | Mode | How to start |
 |---|---|
 | Any compatible chat model | Copy the contents of [PROMPT.md](skills/rpgpilot/PROMPT.md) into a new chat. The standalone prompt is in Russian; the GM uses the player's language. |
-| Chat On Steroids (COS) | Import the `skills/rpgpilot` folder (or use the repository's skill import if supported), then select RPGPilot in chat. |
+| Codex and compatible AI agents | Install the complete `skills/rpgpilot` directory into your agent's skill location, then invoke `rpgpilot`. See the setup instructions below. |
 | Windows, one click | Run `COPY-PROMPT.cmd` from the repository or unpacked skill to rebuild and copy the prompt. Requires Python 3.10+. |
 | Release download | Download the standalone prompt or the skill ZIP from [Releases](https://github.com/lavalava45/RPGPilot/releases). No Python needed for the ready-made prompt. |
+
+### Install the Agent Skill
+
+RPGPilot uses the open [Agent Skills format](https://agentskills.io/specification). Download the current repository or clone it with `git clone https://github.com/lavalava45/RPGPilot.git`. Copy the **entire** `skills/rpgpilot` directory, not just `SKILL.md`, to one of the locations below. Keep its folder name `rpgpilot` so the skill metadata and bundled files resolve correctly.
+
+| Host | Skill destination (project / workspace scope) | Start a game |
+|---|---|---|
+| [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/rpgpilot/` | Mention `$rpgpilot` in a new chat. |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/rpgpilot/` | Type `/rpgpilot`. |
+| [Google Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/rpgpilot/` | Type `/rpgpilot`. |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.agents/skills/rpgpilot/` | Ask to use `rpgpilot`; check `/skills list` if needed. |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/rpgpilot/` | Ask to load the `rpgpilot` skill. |
+
+For a personal skill across projects, use the equivalent folder under your home directory as documented by the host. Restart or reload the agent's skill list if it does not discover the new skill. Example request: `Use RPGPilot. Start a quick detective game for an adult, in Russian.`
+
+For persistent play, Python 3.10+ and permission to execute local commands and write to a chosen game directory are required. Let the agent read `RUNTIME.md` and use the bundled `python -m runtime` from the skill folder, with game files stored separately. If the host cannot run local tools, use `PROMPT.md` instead. Images, file persistence and agent activation depend on the actual host; these installation paths are documented, not a claim of a live end-to-end test on every host.
+
+Use the current source directory for the portable lowercase skill identifier; older release archives remain unchanged and may have legacy metadata.
 
 **Быстрый старт:** вставь промпт в новый чат и напиши, например, `52, быстрый старт`. Затем выбери мир и жанр. Для полного режима ответь на девять вопросов. На любом ходу можно ввести номер, описать собственное действие или открыть `/команды`.
 
@@ -166,7 +184,7 @@ Saves use schema 1 with stable entity IDs and separate canon, character, world, 
 
 ## Two working modes: standalone or persistent runtime
 
-The **standalone prompt** works in a compatible text-chat model without installation. The **enhanced COS/CLI mode** adds deterministic local state: d20 rolls, exact odds, Fate points, item charges, resources, experience, time, NPC deadlines, world clocks and authenticated saves are updated in Python rather than by the LLM. The model creates the story and describes only confirmed outcomes. Python 3.10+, no third-party dependencies.
+The **standalone prompt** works in a compatible text-chat model without installation. The **enhanced Agent Skill / Python CLI mode** adds deterministic local state: d20 rolls, exact odds, Fate points, item charges, resources, experience, time, NPC deadlines, world clocks and authenticated saves are updated in Python rather than by the LLM. The model creates the story and describes only confirmed outcomes. Python 3.10+, no third-party dependencies.
 
 ```mermaid
 flowchart TD
@@ -217,7 +235,7 @@ The validator checks save shape, not semantic integrity or secrecy. If a compati
 |---|---|
 | `rules/01-core.md` … `05-interface.md` | Canonical single-source gameplay rules |
 | `skills/rpgpilot/PROMPT.md` | Generated, ready-to-paste standalone prompt |
-| `skills/rpgpilot/SKILL.md` | COS skill entry point with runtime protocol |
+| `skills/rpgpilot/SKILL.md` | Portable Agent Skill entry point with runtime protocol |
 | `skills/rpgpilot/engine.py` | Optional stateless mechanical helpers |
 | `skills/rpgpilot/source/`, `modules/`, `ENHANCED.md` | Generated modular prompts |
 | `runtime/` | Persistent transaction engine and JSON CLI |

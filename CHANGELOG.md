@@ -2,7 +2,7 @@
 
 ## 4.0.0 — Living Worlds Runtime
 
-- Preserve the complete, ready-to-paste standalone prompt and a real COS skill, while adding an opt-in modular enhanced edition built from the same numbered rules source.
+- Preserve the complete, ready-to-paste standalone prompt and a portable Agent Skill, while adding an opt-in modular enhanced edition built from the same numbered rules source.
 - New headless JSON CLI in `runtime/`: authenticated, atomic sessions; precommitted open and free-form checks; real d20, Fate, situational and inventory bonuses; consumable item charges; bounded resource and recovery effects; skill advancement; adaptive difficulty.
 - Independent NPC deadlines and plans, private knowledge, causal world clocks, pending events, chapters tied to fulfilled milestones, non-spoiler exports, authenticated checkpoints and explicit branch-aware recovery.
 - Genre-aware structural story preflight and optional anonymized fingerprints to reject repeat story cores. The structural gate is **not** a claim of literary quality.

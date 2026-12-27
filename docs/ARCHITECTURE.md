@@ -1,15 +1,15 @@
 # RPGPilot 4.0 architecture
 
-The single canonical game-rules source is `rules/01-core.md` through `rules/05-interface.md`. `python build.py` assembles the full `skills/rpgpilot/PROMPT.md`, the lighter `ENHANCED.md`, optional `modules/*.md`, the copied `source/*.md`, and a self-contained COS skill that includes the Python runtime. No game rules are hand-maintained in two independent editions.
+The single canonical game-rules source is `rules/01-core.md` through `rules/05-interface.md`. `python build.py` assembles the full `skills/rpgpilot/PROMPT.md`, the lighter `ENHANCED.md`, optional `modules/*.md`, the copied `source/*.md`, and a self-contained portable Agent Skill that includes the Python runtime. No game rules are hand-maintained in two independent editions.
 
 ```mermaid
 flowchart LR
     SRC["rules/*.md"] --> BUILD["build.py"]
     BUILD --> STANDALONE["PROMPT.md — all rules"]
     BUILD --> SELECT["ENHANCED.md + modules/"]
-    BUILD --> SKILL["COS skill package"]
+    BUILD --> SKILL["Portable Agent Skill package"]
     PY["runtime/*.py + engine.py"] --> SKILL
-    SKILL --> COS["Actual COS / shell tools, if authorized"]
+    SKILL --> AGENT["Codex or compatible AI agent / authorized shell"]
     STANDALONE --> CHAT["Any compatible text-chat model"]
 ```
 

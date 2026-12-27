@@ -1,6 +1,6 @@
 ---
-name: "RPGPilot"
-description: "Play RPGPilot 4.0 literary AI text RPGs with independent worlds, real dice, distinct difficulty profiles, age-appropriate stakes, quick or full setup, automatic maps, stable game-wide art direction and consistent illustrations; show command help and export the current standalone prompt."
+name: rpgpilot
+description: "Run RPGPilot 4.0 literary text RPGs as a game master. Use for starting or continuing adventures, rolling dice, maintaining living worlds, managing inventory and saves, selecting difficulty and age-appropriate stakes, generating optional maps and illustrations, or exporting the standalone prompt. Use the portable Python runtime when local tools are available; otherwise play in chat."
 ---
 # RPGPilot — Living Worlds
 Every world is written. No story is predetermined.
