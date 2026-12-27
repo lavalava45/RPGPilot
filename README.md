@@ -1,14 +1,27 @@
-# RPGPilot — Living Worlds
+# RPGPilot 4.2 — The Art of Play
 
 **Every world is written. No story is predetermined.**
 
-[![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Release 4.1](https://github.com/lavalava45/RPGPilot/releases/tag/v4.1.0)
+[![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Stable release 4.1](https://github.com/lavalava45/RPGPilot/releases/tag/v4.1.0)
 
 AI-powered tabletop-style text RPG engine and Dungeon Master for Codex, Claude Code, Antigravity and other compatible AI agents. Also playable as a standalone prompt in ChatGPT, Claude and other LLM chats. Build an original, age-appropriate adventure, explore freely, roll dice, and live with the consequences. No separate app or API key required for prompt-only play.
 
-[**Get the latest release**](https://github.com/lavalava45/RPGPilot/releases/latest) · [**Standalone prompt (RU)**](skills/rpgpilot/PROMPT.md) · [**Skill**](skills/rpgpilot/SKILL.md) · [**Changelog**](CHANGELOG.md)
+[**Get the stable release**](https://github.com/lavalava45/RPGPilot/releases/latest) · [**Standalone prompt (RU)**](skills/rpgpilot/PROMPT.md) · [**Skill**](skills/rpgpilot/SKILL.md) · [**Changelog**](CHANGELOG.md)
 
 > **RPG, not a choose-your-own-adventure book.** The player controls their character. The GM controls an independent world, keeps established facts and resolves uncertainty fairly.
+
+## What's new in 4.2 — The Art of Play
+
+**Play a different kind of adventure, not just the same story in a different world.** Inspired by game-design principles of meaningful choice, curiosity and player experience, 4.2 focuses on how a game feels to play as well as how it reads.
+
+- **Experience-driven adventures:** deduction, experimentation, negotiation, construction, strategy, improvisation, exploration or creative problem-solving, with distinct gameplay loops.
+- **Meaningful variety:** compare conflict structure, decisions, information flow and endings against available previous adventures, rather than merely changing names and settings.
+- **Living consequences and pacing:** interacting NPC plans, resources and events; discovery, tension and breathing room instead of constant artificial twists.
+- **Flexible interaction:** numbered choices when useful, natural dialogue, player-led hypotheses, experiments and plans; request a menu whenever you want.
+- **Literary identity:** a genre-specific narrative voice, rhythm, imagery, humor, distinctive dialogue and psychologically credible characters. Intellectual depth and literary maturity remain independent of age and mechanical difficulty.
+- **Turn your adventure into a book:** after the finale, optionally create a literary PDF adaptation, with a separate choice of illustrations.
+
+**Availability:** 4.2 is the current experimental edition on `main`. [Start with the current standalone prompt](skills/rpgpilot/PROMPT.md) or install the current skill directory. The stable downloadable release is still 4.1. Creative quality is being playtested; see [playtest protocol](docs/PLAYTEST-4.2.md).
 
 ## Start playing / Как играть
 
@@ -56,7 +69,7 @@ flowchart TD
 
 | Area | What the engine provides |
 |---|---|
-| Player agency | Numbered action menu, free-form and combined actions, experimental strategies, real consequences |
+| Player agency | Flexible numbered menus, free dialogue, hypotheses, plans, combined actions and real consequences |
 | Character | Genre-specific skills, bounded resources, inventory-aware choices with highlighted useful items, advancement up to +6 |
 | Dice | d20 checks, precommitted DC/modifiers/stakes, exact open-check probabilities, five outcome grades |
 | Fate | Limited points: choose a d20 result before the roll, never rewrite a completed check |
@@ -64,14 +77,16 @@ flowchart TD
 | Simulation | Independent progress clocks, pending events, deadlines, faction activity |
 | Difficulty | Easy, standard, hard, hardcore or adaptive; custom and random profiles |
 | Duration | Mini, short, medium, long, campaign or open world |
-| Narrative | Age-appropriate literary prose, dialogue, original cultural artifacts, multiple narrative forms |
+| Narrative | Genre-specific literary voice, distinctive dialogue, original cultural artifacts, multiple narrative forms |
+| Experience design | Distinct gameplay loops, curiosity, causal surprises, flexible pacing and structural variety |
+| Adventure to book | Optional literary PDF adaptation after the finale, with separately opted-in illustrations |
 | Intellectual depth | Accessible, balanced or deep tasks and causal choices, independent of dice risk and age |
 | Narrative maturity | Simple, literary or rich prose, character and humor without infantilization |
 | Visuals | Automatic maps, investigation diagrams, graphs, title art, NPC portraits, scenes and epilogue when tools support them |
 | Art direction | One automatically selected, stable game-wide medium/palette/tag set; optional player override |
 | State | Versioned JSON public/full exports, authenticated local snapshots, checkpoints, event provenance, explicit restoration |
 | Personalization | Opt-in, abstract safe interests; no sensitive personal facts, no hidden changes to the main plot |
-| Interface | 21 grouped commands plus `/prmopt` alias, compact status, contextual tips, tactical/balanced/immersive odds display |
+| Interface | Grouped commands including `/книга` and `/prmopt` alias, compact status, contextual tips, tactical/balanced/immersive odds display |
 
 Age suitability applies to content, stakes, documents and images at every difficulty. Younger players can lose a goal or an adventure without lethal protagonist stakes. An eight-year-old can select deep puzzles and rich prose; that selection never raises the age content limit. The same meaningful choices and age-safe stakes apply in both prompt editions. The runtime preflight requires structural examples of tradeoffs and distinct consequences, not a claim that the narrative is artistically good.
 
@@ -168,8 +183,21 @@ Commands do not advance time, roll dice or spend resources. Natural-language req
 | `/судьба` — fate | `/журнал` — journal | `/персонализация` — personalization | `/сохранить` — export |
 | `/график` — graph | | `/стиль` — style | `/загрузить` — load |
 | | | `/шансы` — odds display | `/prompt`, `/prmopt` — exact current prompt |
+| | | `/книга` — post-game book | |
 
 Help aliases: `/помощь`, `/help`. Artistic style: `/стиль визуальный`. Full save with spoiler warning: `/сохранить полное`.
+
+## From adventure to book (optional PDF)
+
+**Your decisions become a story worth keeping.** After the epilogue, RPGPilot offers to turn the completed adventure into a literary story or novella. Decline to finish normally, or accept and separately choose whether to include illustrations. You can also return to the option with `/книга` after the finale.
+
+| Preserved from play | Refined for the book |
+|---|---|
+| Player actions, decisions, successes and mistakes | Literary composition, chapter structure and transitions |
+| Established events, causality and ending | Genre atmosphere, dialogue, characterization and motives |
+| Canonical character identities and consequences | Descriptive detail, credible subtext and pacing |
+
+Menus, dice numbers and status displays disappear from the prose, but their consequences remain. The book does not rewrite the adventure or invent missing major events. With illustrations enabled, selected key scenes follow a consistent art direction. The final PDF includes a title page, chapters, readable typography and page numbers. Actual PDF creation and image generation require compatible host tools; otherwise the GM explains the limitation and offers the text or available alternatives. No dedicated Python PDF renderer is bundled.
 
 ## Saves and portability
 
@@ -253,15 +281,10 @@ python -m unittest discover -s tests -v
 
 ## Scope and limits
 
-RPGPilot 4.1 includes a headless Python game-state engine **when the host can execute local tools**; otherwise it remains a standalone prompt, subject to model context limits. Tests establish arithmetic, persistence, recovery and invariants, **not** creative quality, LLM obedience or pixel-identical art. Visual tools and quotas vary. Personalization remains optional and privacy-sensitive; do not commit private games or signing keys.
+RPGPilot 4.2 includes a headless Python game-state engine **when the host can execute local tools**; otherwise it remains a standalone prompt, subject to model context limits. Tests establish arithmetic, persistence, recovery and invariants, **not** creative quality, LLM obedience or pixel-identical art. Visual tools and quotas vary. Personalization remains optional and privacy-sensitive; do not commit private games or signing keys.
 
 **Every world is written. No story is predetermined.**
 
 ### Unified Experience
 
 See [feature parity](docs/FEATURE-PARITY.md) for the shared mechanics across standalone and enhanced editions. The runtime is authoritative when active; optional modules are loaded before use.
-
-### 4.2 — The Art of Play
-Experience-driven game loops, varied interaction, causal surprises and a distinct literary palette. See [playtest protocol](docs/PLAYTEST-4.2.md).
-
-Optional post-game book: adapt the completed adventure into literary prose preserving player decisions and outcomes, ask separately about illustrations, and export a real PDF when supported.
