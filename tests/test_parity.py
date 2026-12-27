@@ -35,3 +35,9 @@ class ParityTests(unittest.TestCase):
         for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
             for marker in ("Книга по мотивам приключения (необязательно)", "Добавить иллюстрации?", "При отказе закончи", "Сохрани сюжет, поступки и действия героя", "Конечный формат — настоящий PDF", "не выдумывай файл или ссылку", "/книга"):
                 self.assertIn(marker, prompt)
+
+    def test_varied_setup_in_both_editions(self):
+        for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
+            for marker in ("Вариативная анкета", "другие варианты", "Фиксированные механические профили 6–11 не перемешивай", "Не приводи постоянные примеры возраста"):
+                self.assertIn(marker, prompt)
+            self.assertNotIn("например 12 или 52", prompt)

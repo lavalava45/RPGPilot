@@ -15,6 +15,7 @@ AI-powered tabletop-style text RPG engine and Dungeon Master for Codex, Claude C
 **Play a different kind of adventure, not just the same story in a different world.** Inspired by game-design principles of meaningful choice, curiosity and player experience, 4.2 focuses on how a game feels to play as well as how it reads.
 
 - **Experience-driven adventures:** deduction, experimentation, negotiation, construction, strategy, improvisation, exploration or creative problem-solving, with distinct gameplay loops.
+- **Fresh setup menus:** varied interests, worlds, genres and character concepts each game; request a new selection without advancing the questionnaire.
 - **Meaningful variety:** compare conflict structure, decisions, information flow and endings against available previous adventures, rather than merely changing names and settings.
 - **Living consequences and pacing:** interacting NPC plans, resources and events; discovery, tension and breathing room instead of constant artificial twists.
 - **Flexible interaction:** numbered choices when useful, natural dialogue, player-led hypotheses, experiments and plans; request a menu whenever you want.
@@ -50,7 +51,7 @@ For persistent play, Python 3.10+ and permission to execute local commands and w
 
 Use the current source directory for the portable lowercase skill identifier; older release archives remain unchanged and may have legacy metadata.
 
-**Быстрый старт:** вставь промпт в новый чат и напиши, например, `52, быстрый старт`. Затем выбери мир и жанр. Для полного режима ответь на одиннадцать вопросов. На любом ходу можно ввести номер, описать собственное действие или открыть `/команды`.
+**Быстрый старт:** вставь промпт в новый чат и напиши, например, `быстрый старт`. Затем выбери мир и жанр. Для полного режима ответь на одиннадцать вопросов. На любом ходу можно ввести номер, описать собственное действие или открыть `/команды`.
 
 Full setup covers age, interests, setting, genre, character, duration, mechanical difficulty, visuals, optional personalization, intellectual complexity and narrative maturity. Quick start asks only age, setting and genre, defaulting to balanced depth and literary tone independently of age.
 
