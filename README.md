@@ -289,3 +289,5 @@ RPGPilot 4.2 includes a headless Python game-state engine **when the host can ex
 ### Unified Experience
 
 See [feature parity](docs/FEATURE-PARITY.md) for the shared mechanics across standalone and enhanced editions. The runtime is authoritative when active; optional modules are loaded before use.
+
+Optional [book provenance helper](skills/rpgpilot/BOOK-WATERMARK.md): invisible PDF text, page microtext, metadata and lossless PNG pixel marks, with verification commands. Requires optional PyMuPDF/Pillow; the game runtime remains dependency-free.
