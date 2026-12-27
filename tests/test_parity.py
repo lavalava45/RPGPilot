@@ -30,3 +30,8 @@ class ParityTests(unittest.TestCase):
         for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
             for marker in ("Experience Core", "доминирующую деятельность", "Кривая интереса", "Авторская манера", "clear_menu с причиной", "По просьбе игрока всегда возвращай номерное меню"):
                 self.assertIn(marker, prompt)
+
+    def test_optional_book_export_in_both_editions(self):
+        for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
+            for marker in ("Книга по мотивам приключения (необязательно)", "Добавить иллюстрации?", "При отказе закончи", "Сохрани сюжет, поступки и действия героя", "Конечный формат — настоящий PDF", "не выдумывай файл или ссылку", "/книга"):
+                self.assertIn(marker, prompt)

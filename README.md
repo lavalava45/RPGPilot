@@ -263,3 +263,5 @@ See [feature parity](docs/FEATURE-PARITY.md) for the shared mechanics across sta
 
 ### 4.2 — The Art of Play
 Experience-driven game loops, varied interaction, causal surprises and a distinct literary palette. See [playtest protocol](docs/PLAYTEST-4.2.md).
+
+Optional post-game book: adapt the completed adventure into literary prose preserving player decisions and outcomes, ask separately about illustrations, and export a real PDF when supported.
