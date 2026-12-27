@@ -59,7 +59,9 @@ def main(argv=None):
                       "restored_time": recovered.state["time"]}
         elif args.op == "preflight":
             fixture = load(args.scenario)
-            result = quality_report(fixture.get("story", fixture))
+            result = quality_report(fixture.get("story", fixture),
+                                    intellectual_complexity=fixture.get("intellectual_complexity", "balanced"),
+                                    narrative_maturity=fixture.get("narrative_maturity", "literary"))
         else:
             import build as builder
             builder.build()

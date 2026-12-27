@@ -7,6 +7,7 @@
 | NPC agency, clocks, consequences | 02-world | Compact causal ledger | Scheduled events and clocks |
 | Canon | 02-world | Immutable facts, honest checkpoint limits | Authenticated snapshots |
 | Story quality | 02-world | Qualitative preflight | Structural preflight plus qualitative review |
+| Age, intellectual depth, narrative maturity | 01-core, 02-world, 04-literature | Independent profiles, depth/genre gate | Same rules plus persisted profile values and required decision/tone evidence |
 | Adaptive difficulty | 03-mechanics | Full rules | adaptive module and runtime |
 | Visuals | 05-interface | Full rules | visual module |
 | Personalization | 04-literature | Explicit opt-in | personalization module |

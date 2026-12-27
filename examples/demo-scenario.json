@@ -3,6 +3,8 @@
   "age": 40,
   "difficulty": "standard",
   "duration": "short",
+  "intellectual_complexity": "balanced",
+  "narrative_maturity": "literary",
   "canon": {"cause": "Unrepaired filtration valve", "witness": "Saw the diver emerge at dusk"},
   "story": {
     "genre": "detective",
@@ -16,7 +18,18 @@
     "routes": ["Scientific investigation", "Interview residents"],
     "explanations": ["Sabotage", "Poor maintenance"],
     "clues": ["Inspection log dates", "Corrosion pattern"],
-    "reinterpretation": "Records interpreted as sabotage may instead reveal a covered-up accident."
+    "reinterpretation": "Records interpreted as sabotage may instead reveal a covered-up accident.",
+    "depth_examples": [
+      {"decision": "How to obtain reliable evidence?", "alternatives": [
+        {"approach": "Publish the inspection log", "tradeoff": "Risk exposing the witness", "consequence": "Force an open investigation"},
+        {"approach": "Collect independent samples", "tradeoff": "Spend scarce time", "consequence": "Obtain physical evidence without identifying the witness"},
+        {"approach": "Negotiate conditional access", "tradeoff": "Accept an oversight agreement", "consequence": "Engineer shares private maintenance history"}]},
+      {"decision": "How to preserve the seawall?", "alternatives": [
+        {"approach": "Demand public repairs", "tradeoff": "Disrupt local businesses", "consequence": "Municipality takes responsibility"},
+        {"approach": "Negotiate a private repair plan", "tradeoff": "Allow limited disclosure", "consequence": "Workshop keeps control of operations"},
+        {"approach": "Close the affected district temporarily", "tradeoff": "Residents lose access", "consequence": "Prevent deterioration while evidence is reviewed"}]}
+    ],
+    "tone_example": "The engineer set the ledger down. 'I can show you the repair dates. The reasons are harder.'"
   },
   "skills": {"technology": 2, "persuasion": 1},
   "resources": {"energy": {"current": 6, "maximum": 6}},

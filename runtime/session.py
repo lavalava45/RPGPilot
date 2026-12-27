@@ -44,9 +44,47 @@ def _int(value, label, minimum=None):
     return value
 
 
-def quality_report(package, history=()):
+INTELLECTUAL_PROFILES = ("accessible", "balanced", "deep")
+NARRATIVE_PROFILES = ("simple", "literary", "rich")
+
+
+def _validate_profiles(intellectual_complexity, narrative_maturity):
+    if intellectual_complexity not in INTELLECTUAL_PROFILES:
+        raise GameError("invalid intellectual complexity")
+    if narrative_maturity not in NARRATIVE_PROFILES:
+        raise GameError("invalid narrative maturity")
+
+
+def _nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _depth_ready(pkg, profile):
+    examples = pkg.get("depth_examples")
+    if not isinstance(examples, list):
+        return False
+    minimum = 1 if profile == "accessible" else 2
+    branches = 3 if profile == "deep" else 2
+    decisions = set()
+    for example in examples:
+        if not isinstance(example, dict) or not _nonblank(example.get("decision")):
+            return False
+        alternatives = example.get("alternatives")
+        if not isinstance(alternatives, list) or len(alternatives) < branches:
+            return False
+        for item in alternatives:
+            if not isinstance(item, dict) or not all(_nonblank(item.get(k)) for k in ("approach", "tradeoff", "consequence")):
+                return False
+        if any(len({item[key].strip().casefold() for item in alternatives}) < branches for key in ("approach", "consequence")):
+            return False
+        decisions.add(example["decision"].strip().casefold())
+    return len(decisions) >= minimum
+
+
+def quality_report(package, history=(), *, intellectual_complexity="balanced", narrative_maturity="literary"):
     """Machine-checkable preflight gates; narrative value still needs human review."""
     pkg = _dict(package, "story")
+    _validate_profiles(intellectual_complexity, narrative_maturity)
     genre = str(pkg.get("genre", "")).lower()
     def unique(key):
         values = pkg.get(key, [])
@@ -60,7 +98,12 @@ def quality_report(package, history=()):
         "moral_choices": unique("dilemmas") >= 1,
         "distinct_endings": unique("endings") >= 3,
         "multiple_routes": unique("routes") >= 2,
+        "depth_examples": _depth_ready(pkg, intellectual_complexity),
+        "tone_example": _nonblank(pkg.get("tone_example")),
     }
+    if any(token in genre for token in ("comedy", "comic", "комедия", "комедий")):
+        mechanisms = pkg.get("humor_mechanisms", [])
+        checks["humor_mechanisms"] = isinstance(mechanisms, list) and len({x.strip().casefold() for x in mechanisms if _nonblank(x)}) >= 2
     if genre in ("detective", "детектив", "mystery"):
         checks.update({
             "plausible_explanations": unique("explanations") >= 2,
@@ -87,7 +130,7 @@ class GameSession:
     @classmethod
     def create(cls, root, *, game_id, canon, story, age, duration="short",
                difficulty="standard", skills=None, resources=None, inventory=None,
-               art_direction=None):
+               art_direction=None, intellectual_complexity="balanced", narrative_maturity="literary"):
         root = Path(root)
         if root.exists() and any(root.iterdir()):
             raise GameError("game directory already exists or is not empty")
@@ -102,7 +145,8 @@ class GameSession:
                 raise GameError(f"unreadable game fingerprint history: {exc}") from exc
         else:
             history = []
-        report = quality_report(story, history)
+        report = quality_report(story, history, intellectual_complexity=intellectual_complexity,
+                                narrative_maturity=narrative_maturity)
         if not report["ready"]:
             raise GameError("story preflight failed: " + ", ".join(k for k, v in report["checks"].items() if not v))
         if difficulty not in ("easy", "standard", "hard", "hardcore", "adaptive"):
@@ -160,10 +204,10 @@ class GameSession:
                           "fate": {"initial": fate_budget(duration), "remaining": fate_budget(duration), "chapter": "C1"}},
             "WORLD": {"locations": {}, "factions": {}, "clocks": {}, "pending": pending},
             "NPC": npc, "QUESTS": {},
-            "RULES": {"age_band": age, "difficulty": {"mode": difficulty, **profile},
+            "RULES": {"age_band": age, "intellectual_complexity": intellectual_complexity, "difficulty": {"mode": difficulty, **profile},
                       "adaptive": {"ids": [], "processed": []}, "odds_mode": "tactical", "menu": {}},
             "EVENTS": {"checks": {}, "spends": {}, "triggers": {}, "history": []},
-            "STYLE": {"mode": 1, "tools": {}, "art_direction": art_direction or {},
+            "STYLE": {"mode": 1, "narrative_maturity": narrative_maturity, "tools": {}, "art_direction": art_direction or {},
                       "profiles": {}, "references": {}, "schedule": {}},
             "RESONANCE": {"consent": False, "motifs": [], "events": {}},
             "_runtime": {"sequence": 0, "history_head": "GENESIS", "duration": duration,
@@ -302,6 +346,8 @@ class GameSession:
             raise GameError("item skills must be a list")
 
     def _verify_state(self):
+        _validate_profiles(self.state["RULES"].get("intellectual_complexity", "balanced"),
+                           self.state["STYLE"].get("narrative_maturity", "literary"))
         for row in self.state["CHARACTER"]["resources"].values():
             if type(row.get("current")) is not int or type(row.get("maximum")) is not int or not 0 <= row["current"] <= row["maximum"]:
                 raise GameError("resource invariant violated")
@@ -574,6 +620,20 @@ class GameSession:
             self.state["RULES"]["menu"] = {}
             self.state["turn"] += 1
             return {"time": self.state["time"], "turn": self.state["turn"]}
+        if kind == "narrative_profile":
+            allowed = {"type", "intellectual_complexity", "narrative_maturity"}
+            if not set(cmd) <= allowed or len(cmd) < 2:
+                raise GameError("expected narrative profile settings only")
+            rules, style = self.state["RULES"], self.state["STYLE"]
+            depth = cmd.get("intellectual_complexity", rules.get("intellectual_complexity", "balanced"))
+            maturity = cmd.get("narrative_maturity", style.get("narrative_maturity", "literary"))
+            _validate_profiles(depth, maturity)
+            if "intellectual_complexity" in cmd:
+                rules["intellectual_complexity"] = depth
+            if "narrative_maturity" in cmd:
+                style["narrative_maturity"] = maturity
+            return {"intellectual_complexity": rules.get("intellectual_complexity"),
+                    "narrative_maturity": style.get("narrative_maturity")}
         if kind == "rest":
             if self.state["_runtime"]["pending_check"]:
                 raise GameError("cannot rest before settling pending check")
@@ -705,6 +765,8 @@ class GameSession:
             return copy.deepcopy(self.state["CHARACTER"]["inventory"])
         if kind == "status":
             return {"turn": self.state["turn"], "time": self.state["time"],
+                    "intellectual_complexity": self.state["RULES"].get("intellectual_complexity"),
+                    "narrative_maturity": self.state["STYLE"].get("narrative_maturity"),
                     "skills": copy.deepcopy(self.state["CHARACTER"]["skills"]),
                     "resources": copy.deepcopy(self.state["CHARACTER"]["resources"]),
                     "fate": copy.deepcopy(self.state["CHARACTER"]["fate"]),

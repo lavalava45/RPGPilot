@@ -37,15 +37,15 @@ For persistent play, Python 3.10+ and permission to execute local commands and w
 
 Use the current source directory for the portable lowercase skill identifier; older release archives remain unchanged and may have legacy metadata.
 
-**Быстрый старт:** вставь промпт в новый чат и напиши, например, `52, быстрый старт`. Затем выбери мир и жанр. Для полного режима ответь на девять вопросов. На любом ходу можно ввести номер, описать собственное действие или открыть `/команды`.
+**Быстрый старт:** вставь промпт в новый чат и напиши, например, `52, быстрый старт`. Затем выбери мир и жанр. Для полного режима ответь на одиннадцать вопросов. На любом ходу можно ввести номер, описать собственное действие или открыть `/команды`.
 
-Full setup covers age, interests, setting, genre, character, duration, difficulty, visuals and optional personalization. Quick start asks only age, setting and genre, using defaults for the rest.
+Full setup covers age, interests, setting, genre, character, duration, mechanical difficulty, visuals, optional personalization, intellectual complexity and narrative maturity. Quick start asks only age, setting and genre, defaulting to balanced depth and literary tone independently of age.
 
 ```mermaid
 flowchart TD
     A["Player age"] --> B{"Quick or full setup?"}
     B -->|Quick| C["Setting + genre"]
-    B -->|Full| D["Interests, world, genre, hero, duration, difficulty, visuals, personalization"]
+    B -->|Full| D["Interests, world, genre, hero, duration, difficulty, visuals, personalization, depth, tone"]
     C --> E["Create character & establish canon"]
     D --> E
     E --> F["Adventure starts"]
@@ -65,13 +65,15 @@ flowchart TD
 | Difficulty | Easy, standard, hard, hardcore or adaptive; custom and random profiles |
 | Duration | Mini, short, medium, long, campaign or open world |
 | Narrative | Age-appropriate literary prose, dialogue, original cultural artifacts, multiple narrative forms |
+| Intellectual depth | Accessible, balanced or deep tasks and causal choices, independent of dice risk and age |
+| Narrative maturity | Simple, literary or rich prose, character and humor without infantilization |
 | Visuals | Automatic maps, investigation diagrams, graphs, title art, NPC portraits, scenes and epilogue when tools support them |
 | Art direction | One automatically selected, stable game-wide medium/palette/tag set; optional player override |
 | State | Versioned JSON public/full exports, authenticated local snapshots, checkpoints, event provenance, explicit restoration |
 | Personalization | Opt-in, abstract safe interests; no sensitive personal facts, no hidden changes to the main plot |
 | Interface | 21 grouped commands plus `/prmopt` alias, compact status, contextual tips, tactical/balanced/immersive odds display |
 
-Age suitability applies to prose, stakes, documents and images at every difficulty. Younger players can lose a goal or an adventure without lethal protagonist stakes. Adult games can remain challenging and serious.
+Age suitability applies to content, stakes, documents and images at every difficulty. Younger players can lose a goal or an adventure without lethal protagonist stakes. An eight-year-old can select deep puzzles and rich prose; that selection never raises the age content limit. The same meaningful choices and age-safe stakes apply in both prompt editions. The runtime preflight requires structural examples of tradeoffs and distinct consequences, not a claim that the narrative is artistically good.
 
 ## The game loop
 

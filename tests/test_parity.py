@@ -15,6 +15,10 @@ class ParityTests(unittest.TestCase):
         for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
             for marker in ("Бонус предмета не более +2", "совокупную цену", "компактный реестр", "не заменяй его выдуманным броском"):
                 self.assertIn(marker, prompt)
+    def test_independent_adaptation_and_depth_in_every_edition(self):
+        for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select(), build.select(visual=True, persistence=True)):
+            for marker in ("10. Интеллектуальная глубина", "11. Зрелость рассказа", "balanced и literary независимо от возраста", "RULES.intellectual_complexity", "STYLE.narrative_maturity", "Предстартовый тест глубины и жанра", "story.depth_examples", "story.humor_mechanisms", "Не снижай глубину", "не как единственное ядро balanced/deep"):
+                self.assertIn(marker, prompt)
     def test_skill_routes(self):
         skill = (build.PROMPT.parent / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("not PROMPT.md", skill)

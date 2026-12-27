@@ -54,6 +54,71 @@ class RuntimeTests(unittest.TestCase):
         novel["story"]["conflict"] = "Freshwater delivery permits vanish in a floating city."
         GameSession.create(self.root.parent / "third-game", **novel)
 
+    def test_depth_preflight_rejects_single_chore_and_repeated_approaches(self):
+        story = copy.deepcopy(self.scenario["story"])
+        story["genre"] = "comedy"
+        story["humor_mechanisms"] = ["squeak", "SQUEAK"]
+        story["depth_examples"] = story["depth_examples"][:1]
+        report = quality_report(story)
+        self.assertFalse(report["ready"])
+        self.assertFalse(report["checks"]["depth_examples"])
+        self.assertFalse(report["checks"]["humor_mechanisms"])
+        story["humor_mechanisms"] = ["conflicting incentives", "ironic literal rules"]
+        self.assertTrue(quality_report(story, intellectual_complexity="accessible")["ready"])
+        story["depth_examples"] *= 2
+        self.assertFalse(quality_report(story)["ready"])
+        story = copy.deepcopy(self.scenario["story"])
+        story["depth_examples"][0]["alternatives"] = story["depth_examples"][0]["alternatives"][:2]
+        self.assertTrue(quality_report(story)["ready"])
+        self.assertFalse(quality_report(story, intellectual_complexity="deep")["ready"])
+        with self.assertRaises(GameError):
+            GameSession.create(self.root, **{**self.scenario, "story": story, "intellectual_complexity": "deep"})
+        self.assertFalse(self.root.exists())
+        story["tone_example"] = "  "
+        self.assertFalse(quality_report(story)["checks"]["tone_example"])
+
+    def test_independent_profiles_persist_without_mechanical_or_age_changes(self):
+        scenario = {**self.scenario, "age": 8, "difficulty": "hardcore",
+                    "intellectual_complexity": "deep", "narrative_maturity": "rich"}
+        game = GameSession.create(self.root, **scenario)
+        self.assertEqual(game.state["RULES"]["age_band"], 8)
+        self.assertEqual(game.state["RULES"]["difficulty"]["offset"], 4)
+        self.assertEqual(game.state["RULES"]["intellectual_complexity"], "deep")
+        self.assertEqual(game.state["STYLE"]["narrative_maturity"], "rich")
+        lethal = {**self.check("lethal"), "lethal": True}
+        with self.assertRaises(GameError):
+            game.apply(lethal)
+        game.apply(self.check("pending"))
+        before = copy.deepcopy(game.state)
+        game.apply({"type": "narrative_profile", "narrative_maturity": "simple"})
+        restored = GameSession.open(self.root)
+        for block in ("CHARACTER", "WORLD", "CANON", "RULES"):
+            self.assertEqual(restored.state[block], before[block])
+        for key in ("time", "turn"):
+            self.assertEqual(restored.state[key], before[key])
+        self.assertEqual(restored.state["_runtime"]["pending_check"], before["_runtime"]["pending_check"])
+        self.assertEqual(restored.state["STYLE"]["art_direction"], before["STYLE"]["art_direction"])
+        self.assertEqual(restored.apply({"type": "status"})["narrative_maturity"], "simple")
+        self.assertEqual(restored.apply({"type": "export"})["RULES"]["intellectual_complexity"], "deep")
+        previous = copy.deepcopy(restored.state)
+        for invalid in ({"type": "narrative_profile", "narrative_maturity": "adult-only"},
+                        {"type": "narrative_profile", "intellectual_complexity": "deep", "age": 18}):
+            with self.assertRaises(GameError):
+                restored.apply(invalid)
+            self.assertEqual(restored.state, previous)
+
+    def test_legacy_save_without_profiles_remains_readable(self):
+        game = self.create()
+        del game.state["RULES"]["intellectual_complexity"]
+        del game.state["STYLE"]["narrative_maturity"]
+        game._commit_snapshot()
+        restored = GameSession.open(self.root)
+        self.assertIsNone(restored.apply({"type": "status"})["intellectual_complexity"])
+        self.assertIsNone(restored.apply({"type": "status"})["narrative_maturity"])
+        restored.apply({"type": "narrative_profile", "intellectual_complexity": "deep"})
+        self.assertEqual(restored.apply({"type": "status"})["intellectual_complexity"], "deep")
+        self.assertIsNone(restored.apply({"type": "status"})["narrative_maturity"])
+
     def test_visible_clock_and_event_only_expose_safe_fields(self):
         game = self.create()
         game.apply({"type": "clock_add", "id": "public-meter", "maximum": 3,

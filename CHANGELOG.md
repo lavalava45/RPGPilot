@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.1.1 — Age safety without infantilization
+
+- Independent intellectual complexity and narrative maturity profiles, added as setup questions 10 and 11; quick start remains three answers, with balanced/literary defaults regardless of age.
+- Story depth and genre preflight, including concrete tradeoffs, distinct consequences and comedy mechanisms. Structural checks do not measure artistic quality.
+- Age-appropriate stakes remain unchanged; mechanical DC and resource profiles do not depend on narrative settings. New settings persist and can be explicitly changed for future scenes.
+- Respectful prose and visual direction without automatic preschool stylization. Existing authenticated saves remain compatible; new scenario templates require preflight evidence.
+
 ## 4.1.0 — Unified Experience
 
 - Explicit runtime versus standalone routing, no competing dice authorities.
