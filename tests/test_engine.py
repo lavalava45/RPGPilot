@@ -70,7 +70,7 @@ class Tests(unittest.TestCase):
         before=p.read_bytes()
         self.assertEqual(build.build().read_bytes(),before)
         s=before.decode()
-        for marker in ["RPGPilot 4.0", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
+        for marker in ["RPGPilot 4.1", "8. Визуальное", "9. Персонализация", "Every world is written. No story is predetermined.", "6–8", "Вероятность успеха", "Очки судьбы", "/судьба", "/шансы", "4, судьба 20"]:
             self.assertIn(marker,s)
     def test_command_reference_and_discovery(self):
         prompt=(ROOT/"skills/rpgpilot/PROMPT.md").read_text(encoding="utf-8")

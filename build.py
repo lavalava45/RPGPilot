@@ -38,6 +38,7 @@ def build():
     MODULES.mkdir(parents=True, exist_ok=True)
     for name, (filename, begin, end) in OPTIONAL.items():
         (MODULES / f"{name}.md").write_text(extract(data[filename], begin, end) + "\n", encoding="utf-8", newline="\n")
+    (MODULES / "personalization.md").write_text(data["04-literature.md"].split("### Межчатовая персонализация", 1)[1].strip() + "\n", encoding="utf-8", newline="\n")
     if REPOSITORY:
         target = PROMPT.parent
         (target / "source").mkdir(exist_ok=True)
@@ -60,15 +61,15 @@ def select(*, adaptive=False, visual=False, persistence=False, personalization=F
     for filename, source in data.items():
         if filename == "03-mechanics.md" and not adaptive:
             section = extract(source, "### Адаптивность", "### Вероятность успеха")
-            source = source.replace(section, "")
+            source = source.replace(section, "При выборе профиля 5 до первого хода загрузи modules/adaptive.md.\n")
         elif filename == "04-literature.md" and not personalization:
             # Literary guidance stays. Unselected personal-data mining rules do not load.
-            source = source.split("Только при выборе 9.2", 1)[0].strip()
-            source += "\nМежчатовая персонализация отключена: не извлекай и не используй прошлые беседы, чувствительные данные и личные источники."
+            source = source.split("### Межчатовая персонализация", 1)[0].strip()
+            source += "\nМежчатовая персонализация отключена до явного выбора 9.2 и загрузки modules/personalization.md; без этого не используй прошлые беседы."
         elif filename == "05-interface.md":
             if not visual:
                 section = extract(source, "### Автоматическое визуальное сопровождение", "## Состояние и сохранения")
-                source = source.replace(section, "Режим визуализации: только текст; изображения не создавай без отдельной явной просьбы.\n")
+                source = source.replace(section, "До выбора визуального режима и загрузки modules/visual.md — только текст; не создавай изображения без явного разрешения.\n")
             if not persistence:
                 section = extract(source, "## Состояние и сохранения", "## Команды и помощь игроку")
                 source = source.replace(section, "Состояние сохраняет runtime RPGPilot; не выдавай не подтверждённые сохранения.\n")

@@ -1,0 +1,23 @@
+import unittest
+from pathlib import Path
+import build
+
+class ParityTests(unittest.TestCase):
+    def test_optional_modules_match_sources(self):
+        sources = build.sources()
+        for name, (file, begin, end) in build.OPTIONAL.items():
+            self.assertEqual((build.MODULES / (name + ".md")).read_text(encoding="utf-8").strip(), build.extract(sources[file], begin, end))
+        personal = sources["04-literature.md"].split("### Межчатовая персонализация", 1)[1].strip()
+        self.assertEqual((build.MODULES / "personalization.md").read_text(encoding="utf-8").strip(), personal)
+        self.assertIn(personal, build.select(personalization=True))
+        self.assertNotIn(personal, build.select())
+    def test_mechanics_in_both_editions(self):
+        for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
+            for marker in ("Бонус предмета не более +2", "совокупную цену", "компактный реестр", "не заменяй его выдуманным броском"):
+                self.assertIn(marker, prompt)
+    def test_skill_routes(self):
+        skill = (build.PROMPT.parent / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("not PROMPT.md", skill)
+        self.assertIn("never silently switch authorities", skill)
+        for module in ("adaptive", "visual", "personalization", "persistence"):
+            self.assertIn("modules/" + module + ".md", skill)

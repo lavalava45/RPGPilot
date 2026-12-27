@@ -2,7 +2,7 @@
 
 **Every world is written. No story is predetermined.**
 
-[![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Release 4.0](https://github.com/lavalava45/RPGPilot/releases/tag/v4.0.0)
+[![Tests](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lavalava45/RPGPilot/actions/workflows/test.yml) · [Release 4.1](https://github.com/lavalava45/RPGPilot/releases/tag/v4.1.0)
 
 AI-powered tabletop-style text RPG engine and Dungeon Master for Codex, Claude Code, Antigravity and other compatible AI agents. Also playable as a standalone prompt in ChatGPT, Claude and other LLM chats. Build an original, age-appropriate adventure, explore freely, roll dice, and live with the consequences. No separate app or API key required for prompt-only play.
 
@@ -251,6 +251,10 @@ python -m unittest discover -s tests -v
 
 ## Scope and limits
 
-RPGPilot 4.0 includes a headless Python game-state engine **when the host can execute local tools**; otherwise it remains a standalone prompt, subject to model context limits. Tests establish arithmetic, persistence, recovery and invariants, **not** creative quality, LLM obedience or pixel-identical art. Visual tools and quotas vary. Personalization remains optional and privacy-sensitive; do not commit private games or signing keys.
+RPGPilot 4.1 includes a headless Python game-state engine **when the host can execute local tools**; otherwise it remains a standalone prompt, subject to model context limits. Tests establish arithmetic, persistence, recovery and invariants, **not** creative quality, LLM obedience or pixel-identical art. Visual tools and quotas vary. Personalization remains optional and privacy-sensitive; do not commit private games or signing keys.
 
 **Every world is written. No story is predetermined.**
+
+### Unified Experience
+
+See [feature parity](docs/FEATURE-PARITY.md) for the shared mechanics across standalone and enhanced editions. The runtime is authoritative when active; optional modules are loaded before use.

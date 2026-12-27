@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.0 — Unified Experience
+
+- Explicit runtime versus standalone routing, no competing dice authorities.
+- Load optional modules before use, including personalization.
+- Shared item bonus ceiling, combined costs and creative item affordances.
+- Compact standalone world ledger and parity regression tests.
+- Save format and runtime rules_version remain 4.0 for compatibility.
+
+
 ## 4.0.0 — Living Worlds Runtime
 
 - Preserve the complete, ready-to-paste standalone prompt and a portable Agent Skill, while adding an opt-in modular enhanced edition built from the same numbered rules source.
