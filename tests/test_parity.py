@@ -25,3 +25,8 @@ class ParityTests(unittest.TestCase):
         self.assertIn("never silently switch authorities", skill)
         for module in ("adaptive", "visual", "personalization", "persistence"):
             self.assertIn("modules/" + module + ".md", skill)
+
+    def test_experience_and_literature(self):
+        for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
+            for marker in ("Experience Core", "доминирующую деятельность", "Кривая интереса", "Авторская манера", "clear_menu с причиной", "По просьбе игрока всегда возвращай номерное меню"):
+                self.assertIn(marker, prompt)

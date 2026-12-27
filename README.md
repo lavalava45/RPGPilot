@@ -260,3 +260,6 @@ RPGPilot 4.1 includes a headless Python game-state engine **when the host can ex
 ### Unified Experience
 
 See [feature parity](docs/FEATURE-PARITY.md) for the shared mechanics across standalone and enhanced editions. The runtime is authoritative when active; optional modules are loaded before use.
+
+### 4.2 — The Art of Play
+Experience-driven game loops, varied interaction, causal surprises and a distinct literary palette. See [playtest protocol](docs/PLAYTEST-4.2.md).

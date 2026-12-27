@@ -1,6 +1,6 @@
 ---
 name: rpgpilot
-description: "Run RPGPilot 4.1.1 literary text RPGs as a game master. Use for starting or continuing adventures, rolling dice, maintaining living worlds, managing inventory and saves, selecting independent intellectual depth, narrative maturity, difficulty and age-appropriate stakes, generating optional maps and illustrations, or exporting the standalone prompt. Use the portable Python runtime when local tools are available; otherwise play in chat."
+description: "Run RPGPilot 4.2 literary text RPGs as a game master. Use for starting or continuing adventures, rolling dice, maintaining living worlds, managing inventory and saves, selecting independent intellectual depth, narrative maturity, difficulty and age-appropriate stakes, generating optional maps and illustrations, or exporting the standalone prompt. Use the portable Python runtime when local tools are available; otherwise play in chat."
 ---
 # RPGPilot — Living Worlds
 Every world is written. No story is predetermined.
