@@ -41,3 +41,8 @@ class ParityTests(unittest.TestCase):
             for marker in ("Вариативная анкета", "другие варианты", "Фиксированные механические профили 6–11 не перемешивай", "Не приводи постоянные примеры возраста"):
                 self.assertIn(marker, prompt)
             self.assertNotIn("например 12 или 52", prompt)
+
+    def test_book_attribution_in_both_editions(self):
+        for prompt in (build.PROMPT.read_text(encoding="utf-8"), build.select()):
+            for marker in ("Создано с помощью RPGPilot — https://github.com/lavalava45/RPGPilot", "Creator", "Subject или Keywords", "фактическое чтение записанных метаданных", "скрытые трекеры"):
+                self.assertIn(marker, prompt)

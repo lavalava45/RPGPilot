@@ -198,7 +198,7 @@ Help aliases: `/помощь`, `/help`. Artistic style: `/стиль визуа�
 | Established events, causality and ending | Genre atmosphere, dialogue, characterization and motives |
 | Canonical character identities and consequences | Descriptive detail, credible subtext and pacing |
 
-Menus, dice numbers and status displays disappear from the prose, but their consequences remain. The book does not rewrite the adventure or invent missing major events. With illustrations enabled, selected key scenes follow a consistent art direction. The final PDF includes a title page, chapters, readable typography and page numbers. Actual PDF creation and image generation require compatible host tools; otherwise the GM explains the limitation and offers the text or available alternatives. No dedicated Python PDF renderer is bundled.
+Menus, dice numbers and status displays disappear from the prose, but their consequences remain. The book does not rewrite the adventure or invent missing major events. With illustrations enabled, selected key scenes follow a consistent art direction. The final PDF includes a title page, chapters, readable typography and page numbers. Actual PDF creation and image generation require compatible host tools; otherwise the GM explains the limitation and offers the text or available alternatives. No dedicated Python PDF renderer is bundled. Books include a visible RPGPilot repository credit and, when supported, inspectable PDF metadata (Creator and Subject/Keywords). No tracking or personal identifiers are embedded.
 
 ## Saves and portability
 
